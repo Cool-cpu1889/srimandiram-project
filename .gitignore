@@ -1,0 +1,21 @@
+# Python virtual environment & cache
+.venv/
+venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables & secrets
+.env
+**/.env
+.env.local
+
+# IDE & OS files
+.vscode/
+**/.vscode/
+.DS_Store
+Thumbs.db
+
+# Exclude heavy third-party VR WebGL build assets (>500 MB)
+dwarka_verturl_riyality/

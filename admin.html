@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | SriMandiram</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    body { 
+      font-family: 'Inter', sans-serif; 
+      background: #0f172a; 
+      color: #fdfaf3; 
+      margin: 0; 
+      padding: 0; 
+    }
+    
+    .header { 
+      background: #1e293b; 
+      padding: 20px 40px; 
+      border-bottom: 2px solid #ea580c; 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+    }
+    
+    .header h1 { 
+      font-family: 'Playfair Display', serif; 
+      color: #ea580c; 
+      margin: 0; 
+      font-size: 24px; 
+    }
+
+    .container { max-width: 900px; margin: 40px auto; padding: 20px; }
+
+    /* Login Screen Card */
+    .auth-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 40px 30px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      text-align: center;
+      max-width: 400px;
+      margin: 80px auto;
+    }
+
+    .auth-card h2 { font-family: 'Playfair Display', serif; color: #fdfaf3; margin-top: 0; }
+    
+    .form-group { text-align: left; margin-bottom: 20px; }
+    label { font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block; color: #ea580c; }
+    input { width: 100%; padding: 12px; border: 1px solid #334155; background: #0f172a; color: #fff; border-radius: 8px; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+    .btn-main {
+      width: 100%; background: #ea580c; color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 16px; transition: background 0.2s;
+    }
+    .btn-main:hover { background: #c2410c; }
+
+    /* Dashboard Queue Cards */
+    .story-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .story-text { font-size: 16px; line-height: 1.6; color: #fdfaf3; margin: 0; }
+    
+    .story-img { max-width: 100%; max-height: 300px; border-radius: 8px; object-fit: cover; border: 1px solid #334155; }
+
+    .action-row { display: flex; gap: 12px; margin-top: 10px; }
+    
+    .btn-approve { background: #16a34a; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn-approve:hover { background: #15803d; }
+
+    .btn-reject { background: #dc2626; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn-reject:hover { background: #b91c1c; }
+
+    .btn-logout { background: transparent; border: 1px solid #ef4444; color: #ef4444; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; transition: all 0.2s; }
+    .btn-logout:hover { background: #ef4444; color: #fff; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <div class="header">
+    <h1>SriMandiram Admin</h1>
+    <div id="header-actions" style="display: none;">
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="container">
+    
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="auth-card">
+      <h2>Admin Gate</h2>
+      <p style="color: #94a3b8; font-size: 14px; margin-bottom: 24px;">Enter your secure master credentials to access the moderation queue.</p>
+      
+      <div class="form-group">
+        <label>Admin Email</label>
+        <input type="email" id="email" placeholder="admin@srimandiram.com">
+      </div>
+      
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="••••••••">
+      </div>
+
+      <button class="btn-main" onclick="login()">Authenticate</button>
+    </div>
+
+    <!-- DASHBOARD QUEUE SCREEN -->
+    <div id="dashboard-screen" style="display: none;">
+      <h2 style="font-family: 'Playfair Display', serif; color: #ea580c; margin-bottom: 20px;">Pending Review Queue</h2>
+      <div id="queue">
+        <p style="color: #94a3b8;">Checking for pending stories...</p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // 1. SUPABASE SETUP (Make sure your keys are here!)
+    const supabaseUrl = 'https://lheaxssehxzihaqmvuug.supabase.co';
+    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxoZWF4c3NlaHh6aWhhcW12dXVnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczODAwNTIsImV4cCI6MjEwMjk1NjA1Mn0.UaIO3VpcySBIt2be2FrqLlxP7kAAT7HTdEmYQERHpyk';
+    const _supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
+    // Check if already logged in from a previous session
+    document.addEventListener('DOMContentLoaded', async () => {
+      const { data: { session } } = await _supabase.auth.getSession();
+      if (session) {
+        showDashboard();
+      }
+    });
+
+    // 2. ADMIN LOGIN VIA SUPABASE AUTH
+    async function login() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      const { error } = await _supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        alert("Access Denied: " + error.message);
+      } else {
+        showDashboard();
+      }
+    }
+
+    // 3. SHOW DASHBOARD UI
+    function showDashboard() {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('dashboard-screen').style.display = 'block';
+      document.getElementById('header-actions').style.display = 'block';
+      loadQueue();
+    }
+
+    // 4. LOGOUT FUNCTION
+    async function logout() {
+      await _supabase.auth.signOut();
+      location.reload();
+    }
+
+    // 5. LOAD PENDING STORIES FROM DATABASE
+    async function loadQueue() {
+      const queueDiv = document.getElementById('queue');
+      
+      const { data, error } = await _supabase
+        .from('devotee_stories')
+        .select('*')
+        .eq('status', 'pending')
+        .order('id', { ascending: false });
+
+      if (error) {
+        queueDiv.innerHTML = '<p style="color: #ef4444;">Error loading pending stories.</p>';
+        return;
+      }
+
+      if (data.length === 0) {
+        queueDiv.innerHTML = '<div class="story-card"><p style="color: #94a3b8; text-align: center; margin: 0;">🎉 All caught up! No pending stories to review.</p></div>';
+        return;
+      }
+      
+      queueDiv.innerHTML = '';
+      data.style = "";
+      data.forEach(story => {
+        queueDiv.innerHTML += `
+          <div class="story-card">
+            <p class="story-text">"${story.story_text}"</p>
+            ${story.media_link ? `<img src="${story.media_link}" class="story-img">` : ''}
+            <div class="action-row">
+              <button class="btn-approve" onclick="updateStatus(${story.id}, 'approved')"><i class="fa-solid fa-check"></i> Approve</button>
+              <button class="btn-reject" onclick="updateStatus(${story.id}, 'rejected')"><i class="fa-solid fa-xmark"></i> Reject</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    // 6. UPDATE STATUS (APPROVE / REJECT)
+    async function updateStatus(id, newStatus) {
+      const { error } = await _supabase
+        .from('devotee_stories')
+        .update({ status: newStatus })
+        .eq('id', id);
+
+      if (error) {
+        alert("Failed to update status.");
+        console.error(error);
+      } else {
+        loadQueue(); // Refresh the list instantly!
+      }
+    }
+  </script>
+</body>
+</html>

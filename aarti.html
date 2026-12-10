@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aarti Timings & Spiritual Significance | SriMandiram</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  
+  <!-- Supabase CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <!-- Aarti Stylesheet -->
+  <link rel="stylesheet" href="aarti.css">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="detail-header">
+    <div class="nav-container">
+      <a href="index.html" class="detail-brand">
+        <img src="assets/images/final logo.png" alt="SriMandiram Logo" class="brand-logo-img">
+        <div>
+          <span class="brand-name">SriMandiram</span>
+          <span class="brand-tagline">Divine Places, Spiritual Journeys</span>
+        </div>
+      </a>
+      <div class="header-right-group" style="display: flex; align-items: center; gap: 24px;">
+        <nav class="detail-nav">
+          <a href="index.html">Home</a>
+          <a href="index.html#temples">Popular Temples</a>
+          <a href="index.html#about">About Us</a>
+          <a href="index.html#contact">Contact</a>
+        </nav>
+        
+        <!-- GTranslate Widget -->
+        <div class="gtranslate_wrapper"></div>
+        <script>
+            window.gtranslateSettings = {
+                "default_language": "en",
+                "languages": ["en", "gu", "hi"],
+                "wrapper_selector": ".gtranslate_wrapper",
+                "flag_style": "2d",
+                "alt_flags": {"en": "usa"}
+            }
+        </script>
+        <script src="https://cdn.gtranslate.net/widgets/latest/dropdown.js" defer></script>
+      </div>
+
+    </div>
+  </header>
+
+  <main class="aarti-container">
+    <!-- Breadcrumb Back Link -->
+    <div class="breadcrumb-nav">
+      <a id="back-link" href="temple.html"><i class="fa-solid fa-arrow-left"></i> <span data-i18n="btn-back-overview">Back to Temple Overview</span></a>
+    </div>
+
+    <!-- Header Card -->
+    <div class="aarti-header-card">
+      <div>
+        <h1 id="temple-name">Loading Aarti Timings...</h1>
+        <p><i class="fa-solid fa-location-dot"></i> <span id="temple-location"></span></p>
+      </div>
+      <div class="tag-sacred-count" id="aarti-count-badge">
+        <i class="fa-solid fa-fire"></i> Daily Sacred Aartis
+      </div>
+    </div>
+
+    <!-- Aarti Details List -->
+    <div class="aarti-grid" id="aarti-list">
+      <!-- Injected dynamically via script -->
+    </div>
+  </main>
+
+  <footer class="dark-footer">
+    <div class="footer-container">
+      <p data-i18n="footer-rights">© 2026 SriMandiram. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- CONTROLLER SCRIPT -->
+<!-- CONTROLLER SCRIPT -->
+  <script>
+    window.renderCurrentPageLanguage = function(lang, slug) {
+      const temple = (LOCALIZED_TEMPLES[lang] && LOCALIZED_TEMPLES[lang][slug]) 
+                     ? LOCALIZED_TEMPLES[lang][slug] 
+                     : LOCALIZED_TEMPLES.en[slug];
+
+      if (temple) {
+        document.getElementById('temple-name').textContent = `${temple.name} - Aarti Schedule`;
+        document.getElementById('temple-location').textContent = temple.location;
+        renderAartiCards(temple.aarti_details, lang);
+      }
+    };
+
+    function renderAartiCards(items, lang) {
+      const container = document.getElementById('aarti-list');
+      const valLabel = (TRANSLATIONS[lang] && TRANSLATIONS[lang]["spiritual-value-label"]) || "Spiritual Value";
+
+      if (!items || items.length === 0) {
+        container.innerHTML = '<p style="text-align: center; color: #888;">No aarti timings available.</p>';
+        return;
+      }
+
+      container.innerHTML = items.map(item => `
+        <div class="aarti-item-card">
+          <div class="aarti-top-row">
+            <div class="aarti-title-box">
+              <div class="aarti-flame-icon"><i class="fa-solid fa-fire"></i></div>
+              <h2>${item.name}</h2>
+            </div>
+            <div class="aarti-timing-pill"><i class="fa-regular fa-clock"></i> ${item.time}</div>
+          </div>
+          <div class="aarti-meta-info">
+            <span class="spiritual-value-badge"><i class="fa-solid fa-om"></i> ${valLabel}: ${item.value}</span>
+          </div>
+          <p class="aarti-description">${item.significance}</p>
+        </div>
+      `).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get('temple') || 'dwarkadhish';
+      document.getElementById('back-link').href = `temple.html?temple=${slug}`;
+    });
+  </script>
+</body>
+</html>

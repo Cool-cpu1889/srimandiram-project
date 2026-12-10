@@ -1,0 +1,701 @@
+/* =========================================================
+   ORIGINAL SRIMANDIRAM STYLESHEET (RESTORED)
+   ========================================================= */
+:root {
+  --primary-gold: #c69238;
+  --dark-gold: #9d6d1d;
+  --text-dark: #1b1b1b;
+  --text-muted: #555555;
+  --cream-bg: #fdfaf3;
+  --border-color: #ebdccb;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* ================= SMOOTH SCROLLING ================= */
+html {
+  scroll-behavior: smooth; /* Turns on the smooth glide animation */
+  scroll-padding-top: 100px; /* Leaves space so the header doesn't cover titles */
+}
+
+body {
+  body {
+  font-family: var(--font-sans);
+  color: var(--text-dark);
+  background-color: #ffffff;
+  /* Page Transition Animation */
+  opacity: 0;
+  animation: fadeInPage 0.4s ease-out forwards;
+}
+
+@keyframes fadeInPage {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ================= HEADER (UPGRADED ALIGNMENT) ================= */
+.header {
+  background-color: rgba(255, 255, 255, 0.95); /* Slight transparency */
+  backdrop-filter: blur(10px); /* Frosted glass effect */
+  border-bottom: 1px solid rgba(235, 220, 203, 0.5);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04); /* Soft premium shadow */
+  position: relative;
+  z-index: 100;
+}
+
+/* Force the header container to stretch to the corners */
+.header .container.nav {
+  max-width: 100% !important; /* Overrides the 1200px limit */
+  padding: 0 4% !important; /* Gives perfect breathing room on the edges */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 80px;
+}
+
+.brand-logo {
+  height: 52px;
+  width: auto;
+  transition: transform 0.3s ease;
+}
+
+.brand-logo:hover {
+  transform: scale(1.05); /* Slight pop when you hover the logo */
+}
+
+.nav-links {
+  display: flex;
+  gap: 36px; /* Spaced out slightly more for elegance */
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%); /* Forces links dead-center of the screen */
+}
+
+.nav-link {
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+  color: #4b5563;
+  transition: color 0.2s ease;
+  position: relative;
+  padding-bottom: 4px;
+}
+
+/* Gold underline hover effect */
+.nav-link::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 2px;
+  bottom: 0;
+  left: 50%;
+  background-color: #c69238;
+  transition: all 0.3s ease;
+  transform: translateX(-50%);
+}
+
+.nav-link.active,
+.nav-link:hover {
+  color: #9d6d1d;
+}
+
+.nav-link.active::after,
+.nav-link:hover::after {
+  width: 100%;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+/* Premium Pill-Shaped Dropdown */
+.language-select {
+  padding: 8px 18px;
+  border: 1px solid #f98500;
+  border-radius: 30px; /* Makes it a pill shape */
+  font-size: 13px;
+  font-weight: 600;
+  color: #9d6d1d;
+  background: #fff2d4;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(202, 172, 120, 0.08);
+}
+
+.language-select:hover {
+  background: #e3e0dc;
+  color: #ffffff;
+  border-color: #7d705b;
+}
+
+/* Devotee Sign In Button */
+.btn-signin {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ea580c; /* Cinematic Orange */
+  color: #ffffff !important;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 8px 20px;
+  border-radius: 30px; /* Pill shape to match language dropdown */
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.2);
+}
+
+.btn-signin:hover {
+  background: #c2410c;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(234, 88, 12, 0.3);
+}
+
+.btn-signin i {
+  font-size: 16px;
+}
+
+/* ================= HERO WITH BACKGROUND IMAGE ================= */
+/* ================= HERO (CRISP & LEFT-ALIGNED) ================= */
+.hero {
+  position: relative;
+  min-height: 560px;
+  display: flex;
+  align-items: center;
+  /* Crisp, full-vibrancy background image */
+  background: url("assets/images/wide 2.jpeg") no-repeat center center;
+  background-size: cover;
+  padding: 60px 0;
+}
+
+/* 1. Completely remove the faded white overlay */
+.hero::before {
+  display: none !important;
+}
+
+/* 2. Force content container to align everything left */
+.hero-content {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start !important; /* Moves text block to left */
+  text-align: left !important;
+}
+
+/* 3. Text container width and styling */
+.hero-copy {
+  max-width: 580px;
+  text-align: left !important;
+  margin-bottom: 35px;
+}
+
+.hero-title {
+  font-family: var(--font-serif);
+  font-size: 54px;
+  font-weight: 700;
+  color: #9d6d1d;
+  margin-bottom: 6px;
+  line-height: 1.15;
+}
+
+.hero-subtitle {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 600;
+  color: #8c5b14;
+  margin-bottom: 12px;
+}
+
+.hero-description {
+  font-size: 15px;
+  color: #2b2b2b;
+  line-height: 1.6;
+  font-weight: 500;
+}
+
+/* 4. Keep the Search Bar centered across the page */
+.search-panel {
+  display: flex;
+  align-items: center;
+  background-color: #ffffff;
+  border-radius: 50px;
+  padding: 8px 12px 8px 24px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.16);
+  max-width: 820px;
+  width: 100%;
+  margin: 0 auto !important; /* Centers search bar */
+}
+
+/* ================= SEARCH PANEL (WHITE PILL) ================= */
+.search-panel {
+  display: flex;
+  align-items: center;
+  background-color: #ffffff;
+  border-radius: 50px;
+  padding: 8px 12px 8px 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  max-width: 820px;
+  width: 100%;
+}
+
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  text-align: left;
+  padding: 4px 12px;
+}
+
+.search-field:first-child {
+  border-right: 1px solid #e5e7eb;
+}
+
+.search-icon {
+  color: var(--dark-gold);
+  font-size: 16px;
+}
+
+.field-content {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.field-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+}
+
+.field-input,
+.field-select {
+  border: none;
+  outline: none;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: #111827;
+  background: transparent;
+  width: 100%;
+}
+
+.search-button {
+  background-color: #b47a1f;
+  color: #ffffff;
+  border: none;
+  border-radius: 40px;
+  padding: 14px 28px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.search-button:hover {
+  background-color: var(--dark-gold);
+}
+
+/* ================= FEATURE STRIP ================= */
+.feature-strip {
+  background-color: var(--cream-bg);
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  padding: 24px 0;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+
+.feature {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.feature-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: #f7eee2;
+  color: var(--dark-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.feature h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 2px;
+}
+
+.feature p {
+  font-size: 12px;
+  color: #6b7280;
+  line-height: 1.35;
+}
+
+/* ================= POPULAR TEMPLES ================= */
+.section {
+  padding: 50px 0;
+}
+
+.section-heading {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.section-heading h2 {
+  font-family: var(--font-serif);
+  font-size: 32px;
+  color: var(--dark-gold);
+}
+
+.tiny-ornament {
+  color: var(--primary-gold);
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.temple-carousel {
+  position: relative;
+}
+
+.all-temples {
+  position: absolute;
+  top: -42px;
+  right: 0;
+  font-size: 13px;
+  color: #4b5563;
+  text-decoration: none;
+  border: 1px solid #e5e7eb;
+  padding: 6px 12px;
+  border-radius: 6px;
+}
+
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+}
+
+.carousel-arrow.left { left: -16px; }
+.carousel-arrow.right { right: -16px; }
+
+.temple-grid {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+  scrollbar-width: none;
+}
+
+.temple-grid::-webkit-scrollbar {
+  display: none;
+}
+
+.temple-card {
+  flex: 0 0 210px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.temple-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+}
+
+.temple-img-wrap {
+  position: relative;
+  height: 130px;
+}
+
+.temple-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fav-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  border: none;
+  color: #ffffff;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.temple-card-body {
+  padding: 12px;
+}
+
+.temple-card-body h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 4px;
+}
+
+.temple-card-body .location {
+  font-size: 11px;
+  color: #6b7280;
+  margin-bottom: 10px;
+}
+
+.temple-card-body .timings {
+  font-size: 11px;
+  font-weight: 600;
+  color: #374151;
+  display: flex;
+  gap: 4px;
+}
+
+/* ================= LOWER CONTENT ================= */
+/* ================= LOWER CONTENT (ABOUT SRIMANDIRAM) ================= */
+/* ================= LOWER CONTENT: ABOUT SRIMANDIRAM (ENLARGED) ================= */
+.lower-grid {
+  display: block;
+  width: 100%;
+  margin-top: 48px;
+  margin-bottom: 30px;
+}
+
+.about-card {
+  background: linear-gradient(135deg, #ffffff 0%, #fdfaf4 100%);
+  border: 1px solid #ebdccb;
+  border-radius: 20px;
+  padding: 48px 56px;
+  min-height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 36px;
+  box-shadow: 0 8px 24px rgba(180, 122, 31, 0.06);
+}
+
+.about-card-content {
+  max-width: 820px;
+}
+
+.about-card h3 {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--dark-gold);
+  margin-bottom: 14px;
+}
+
+.about-lead {
+  font-size: 16px;
+  font-weight: 600;
+  color: #2b2b2b;
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+.about-card p {
+  font-size: 14px;
+  color: #4b5563;
+  line-height: 1.7;
+}
+
+/* Key feature pill tags */
+.about-pillars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.pillar-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #f7eee2;
+  color: var(--dark-gold);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid #ebdccb;
+}
+
+.pillar-tag i {
+  font-size: 11px;
+}
+
+/* Watermark Temple Emblem */
+.about-temple-art {
+  font-size: 80px;
+  color: #f3e5d0;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 820px) {
+  .about-card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 32px 24px;
+  }
+  .about-temple-art {
+    display: none;
+  }
+}
+
+/* ================= FOOTER ================= */
+.footer {
+  background: #ffffff;
+  border-top: 1px solid #e5e7eb;
+  padding: 30px 0;
+  margin-top: 50px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-title {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--dark-gold);
+}
+
+.footer-links {
+  display: flex;
+  gap: 16px;
+}
+
+.footer-links a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #1f2937;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.2s ease;
+  z-index: 1000;
+}
+
+.toast.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 900px) {
+  .feature-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .lower-grid {
+    grid-template-columns: 1fr;
+  }
+  .hero-title {
+    font-size: 40px;
+  }
+}
+
+@media (max-width: 600px) {
+  .nav-links, .nav-actions {
+    display: none;
+  }
+  .mobile-menu {
+    display: block;
+  }
+  .search-panel {
+    flex-direction: column;
+    border-radius: 16px;
+    padding: 14px;
+  }
+  .search-field:first-child {
+    border-right: none;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .search-button {
+    width: 100%;
+    justify-content: center;
+    border-radius: 8px;
+  }
+  .feature-grid {
+    grid-template-columns: 1fr;
+  }
+  .footer-inner {
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+  }
+}

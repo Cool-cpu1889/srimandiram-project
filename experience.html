@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Devotee Experiences | SriMandiram</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  
+  <!-- THIS RESTORES YOUR ORIGINAL FONTS -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Supabase Tool -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #0f172a; color: #fdfaf3; margin: 0; padding: 0; }
+    .header { background: #1e293b; padding: 20px; border-bottom: 2px solid #ea580c; text-align: center; }
+    .header h1 { font-family: 'Playfair Display', serif; color: #ea580c; margin: 0; font-size: 28px; }
+    
+    .container { max-width: 800px; margin: 40px auto; padding: 20px; }
+    
+    /* Cinematic Card Style */
+    .auth-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 40px 30px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      text-align: center;
+    }
+
+    .auth-icon { font-size: 48px; color: #0284c7; margin-bottom: 16px; }
+    .auth-card h2 { font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 12px; color: #fdfaf3; }
+    .auth-card p { font-size: 15px; color: #94a3b8; line-height: 1.6; margin-bottom: 32px; }
+
+    /* Google Button */
+    .btn-google {
+      display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+      background: #ffffff; color: #3c4043; font-size: 15px; font-weight: 600;
+      padding: 12px 24px; border: none; border-radius: 8px; width: 100%; max-width: 300px;
+      cursor: pointer; transition: transform 0.2s;
+    }
+    .btn-google:hover { transform: scale(1.05); }
+    .btn-google img { width: 20px; height: 20px; }
+
+    /* Form Styles */
+    .form-group { text-align: left; margin-bottom: 20px; }
+    label { font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block; color: #ea580c; }
+    textarea { width: 100%; padding: 12px; border: 1px solid #334155; background: #0f172a; color: #fff; border-radius: 8px; font-family: 'Inter', sans-serif; resize: vertical; box-sizing: border-box; }
+    input[type="file"] { width: 100%; padding: 10px; border: 1px dashed #0284c7; background: #0f172a; color: #fff; border-radius: 8px; box-sizing: border-box; }
+    
+    .btn-submit {
+      width: 100%; background: #ea580c; color: #fff; border: none; padding: 14px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 16px; transition: background 0.2s;
+    }
+    .btn-submit:hover { background: #c2410c; }
+    
+    /* PROPER BACK BUTTON STYLE */
+    .back-link { 
+      display: inline-flex; 
+      align-items: center;
+      gap: 8px;
+      margin-top: 24px; 
+      color: #ea580c; 
+      text-decoration: none; 
+      font-weight: 600; 
+      padding: 10px 20px;
+      border: 2px solid #ea580c;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      background: transparent;
+    }
+    
+    .back-link:hover {
+      background: #ea580c;
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>SriMandiram Community</h1>
+  </div>
+
+  <div class="container">
+    
+    <!-- LOGIN SECTION -->
+    <div class="auth-card" id="login-section">
+      <div class="auth-icon"><i class="fa-solid fa-camera-retro"></i></div>
+      <h2>Share Your Darshan</h2>
+      <p>Log in to upload your photos and share your spiritual journey with the world.</p>
+      
+      <button class="btn-google" onclick="signInWithGoogle()">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google Logo">
+        Sign in with Google
+      </button>
+      <br>
+      <a id="back-link" href="temple.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Temple</a>
+    </div>
+
+    <!-- REAL UPLOAD FORM SECTION -->
+    <div class="auth-card" id="upload-section" style="display: none;">
+      <h2>Write Your Story</h2>
+      
+      <div class="form-group">
+        <label>Your Experience</label>
+        <textarea id="devotee-text" rows="5" placeholder="How did you feel during the darshan?"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Upload Media (Photo/Video)</label>
+        <input type="file" id="devotee-media" accept="image/*,video/*">
+      </div>
+
+      <button id="publish-btn" class="btn-submit" onclick="submitRealExperience()">Publish Experience</button>
+      
+      <p id="status-message" style="margin-top: 15px; font-size: 14px; color: #34d399; font-weight: 600; display: none;"></p>
+
+      <!-- NEW BACK BUTTON FOR LOGGED-IN USERS -->
+      <br>
+      <a id="back-link-upload" href="temple.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Temple</a>
+    </div>
+
+  </div>
+
+ <script>
+    // 1. SUPABASE SETUP
+    const supabaseUrl = 'https://lheaxssehxzihaqmvuug.supabase.co';
+    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxoZWF4c3NlaHh6aWhhcW12dXVnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczODAwNTIsImV4cCI6MjEwMjk1NjA1Mn0.UaIO3VpcySBIt2be2FrqLlxP7kAAT7HTdEmYQERHpyk';
+    const _supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
+    // 2. PAGE SETUP
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get('temple') || 'dwarkadhish';
+      
+      const loginBack = document.getElementById('back-link');
+      if (loginBack) loginBack.href = `temple.html?temple=${slug}`;
+
+      const uploadBack = document.getElementById('back-link-upload');
+      if (uploadBack) uploadBack.href = `temple.html?temple=${slug}`;
+
+      loadPublicStories();
+    });
+
+    // 3. GOOGLE LOGIN FUNCTION
+    async function signInWithGoogle() {
+      const { data, error } = await _supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.href 
+        }
+      });
+      if (error) {
+        console.error("Login Error:", error.message);
+        alert("Failed to log in with Google.");
+      }
+    }
+
+    // 4. AUTHENTICATION LISTENER
+    _supabase.auth.onAuthStateChange((event, session) => {
+      const loginSection = document.getElementById('login-section');
+      const uploadSection = document.getElementById('upload-section');
+
+      if (loginSection && uploadSection) {
+        if (session) {
+          loginSection.style.display = 'none';
+          uploadSection.style.display = 'block';
+        } else {
+          loginSection.style.display = 'block';
+          uploadSection.style.display = 'none';
+        }
+      }
+    });
+
+    // 5. UPLOAD FUNCTION
+    async function submitRealExperience() {
+      const textElement = document.getElementById('devotee-text');
+      const fileElement = document.getElementById('devotee-media');
+      const btn = document.getElementById('publish-btn');
+      const statusMsg = document.getElementById('status-message');
+
+      if (!textElement.value) {
+        alert("Please write your experience!");
+        return;
+      }
+
+      btn.innerText = "Uploading Media...";
+      btn.disabled = true;
+
+      try {
+        let mediaUrl = null;
+
+        if (fileElement.files.length > 0) {
+          const file = fileElement.files[0];
+          const fileExt = file.name.split('.').pop();
+          const fileName = `devotee_${Date.now()}.${fileExt}`; 
+
+          const { error: uploadError } = await _supabase.storage
+            .from('experiences') 
+            .upload(fileName, file);
+
+          if (uploadError) throw new Error("Could not upload image.");
+
+          const { data: publicUrlData } = _supabase.storage
+            .from('experiences')
+            .getPublicUrl(fileName);
+            
+          mediaUrl = publicUrlData.publicUrl;
+        }
+
+        btn.innerText = "Saving Story...";
+        const { error } = await _supabase
+          .from('devotee_stories')
+          .insert([{ story_text: textElement.value, media_link: mediaUrl }]);
+
+        if (error) throw new Error("Could not save to database.");
+
+        statusMsg.innerText = "Successfully sent for admin approval!";
+        statusMsg.style.display = 'block';
+        textElement.value = "";
+        fileElement.value = "";
+
+      } catch (error) {
+        console.error("Upload process failed:", error);
+        alert(error.message);
+      } finally {
+        btn.innerText = "Publish Experience";
+        btn.disabled = false;
+      }
+    }
+
+    // 6. LOAD APPROVED STORIES
+    async function loadPublicStories() {
+      const feedDiv = document.getElementById('public-feed');
+      if (!feedDiv) return;
+
+      const { data, error } = await _supabase
+        .from('devotee_stories')
+        .select('*')
+        .eq('status', 'approved')
+        .order('id', { ascending: false });
+
+      if (error) {
+        feedDiv.innerHTML = '<p style="text-align: center; color: #ef4444;">Failed to load experiences.</p>';
+        return;
+      }
+
+      if (data.length === 0) {
+        feedDiv.innerHTML = '<p style="text-align: center; color: #94a3b8;">No approved experiences shared yet.</p>';
+        return;
+      }
+
+      feedDiv.innerHTML = '';
+      data.forEach(story => {
+        feedDiv.innerHTML += `
+          <div style="background: #1e293b; padding: 20px; border-radius: 8px; margin-bottom: 20px; border-left: 3px solid #0284c7;">
+            <p style="font-size: 16px; line-height: 1.6; margin-bottom: 15px;">"${story.story_text}"</p>
+            ${story.media_link ? `<img src="${story.media_link}" style="max-width: 100%; border-radius: 8px; max-height: 400px; object-fit: cover;">` : ''}
+          </div>
+        `;
+      });
+    }
+  </script>
+</body>
+</html>

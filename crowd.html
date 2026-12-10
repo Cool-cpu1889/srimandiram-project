@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Live Crowd & Predictive Footfall | SriMandiram</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+  >
+
+  <!-- Crowd CSS -->
+  <link rel="stylesheet" href="crowd.css">
+
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Supabase connection -->
+  <script src="js/supabase.js"></script>
+</head>
+
+
+<body>
+
+  <!-- ======================================================
+       HEADER
+       ====================================================== -->
+
+  <header class="detail-header">
+
+    <div class="nav-container">
+
+      <a href="index.html" class="detail-brand">
+
+        <img
+          src="assets/images/final logo.png"
+          alt="SriMandiram Logo"
+          class="brand-logo-img"
+        >
+
+        <div>
+          <span class="brand-name">
+            SriMandiram
+          </span>
+
+          <span class="brand-tagline">
+            Divine Places, Spiritual Journeys
+          </span>
+        </div>
+
+      </a>
+
+
+      <nav class="detail-nav">
+
+        <a href="index.html">
+          Home
+        </a>
+
+        <a href="index.html#temples">
+          Popular Temples
+        </a>
+
+      </nav>
+
+    </div>
+
+  </header>
+
+
+  <!-- ======================================================
+       MAIN
+       ====================================================== -->
+
+  <main class="crowd-container">
+
+    <!-- Breadcrumb -->
+
+    <div class="breadcrumb-nav">
+
+      <a id="back-link" href="index.html">
+
+        <i class="fa-solid fa-arrow-left"></i>
+
+        <span>
+          Back to Temple Overview
+        </span>
+
+      </a>
+
+    </div>
+
+
+    <!-- ====================================================
+         TEMPLE HEADER
+         ==================================================== -->
+
+    <div class="crowd-header-card">
+
+      <div>
+
+        <h1 id="temple-name">
+          Temple Crowd Predictor
+        </h1>
+
+        <p>
+
+          <i class="fa-solid fa-location-dot"></i>
+
+          <span id="temple-location">
+            Gujarat, India
+          </span>
+
+        </p>
+
+      </div>
+
+
+      <div style="text-align:right;">
+
+        <span
+          style="
+            font-size:12px;
+            color:#6b7280;
+          "
+        >
+          Algorithm Engine
+        </span>
+
+        <br>
+
+        <strong style="color:#9d6d1d;">
+
+          <i class="fa-solid fa-chart-line"></i>
+
+          Footfall Informatics
+
+        </strong>
+
+      </div>
+
+    </div>
+
+
+    <!-- ====================================================
+         CONTROLS
+         ==================================================== -->
+
+    <div class="controls-card">
+
+      <div class="controls-grid">
+
+        <!-- DATE -->
+
+        <div class="control-group">
+
+          <label for="date-select">
+
+            <i class="fa-regular fa-calendar-days"></i>
+
+            Select Date
+
+          </label>
+
+          <input
+            type="date"
+            id="date-select"
+            class="time-select"
+            onchange="updatePrediction()"
+          >
+
+        </div>
+
+
+        <!-- TIME -->
+
+        <div class="control-group">
+
+          <label for="time-select">
+
+            <i class="fa-regular fa-clock"></i>
+
+            Select Time Slot
+
+          </label>
+
+          <select
+            id="time-select"
+            class="time-select"
+            onchange="updatePrediction()"
+          ></select>
+
+        </div>
+
+      </div>
+
+
+      <!-- FESTIVAL INFORMATION -->
+
+      <div
+        id="festival-info"
+        style="
+          margin-top:18px;
+          padding:14px 16px;
+          border-radius:10px;
+          background:#fff8e8;
+          border:1px solid #f0dfb5;
+          font-size:13px;
+          color:#555;
+        "
+      >
+
+        <strong style="color:#9d6d1d;">
+
+          <i class="fa-solid fa-calendar-check"></i>
+
+          Checking festival information...
+
+        </strong>
+
+      </div>
+
+    </div>
+
+
+    <!-- ====================================================
+         PREDICTION RESULT
+         ==================================================== -->
+
+    <div class="result-banner">
+
+      <div class="result-main">
+
+        <h3 id="result-temple-name">
+          Temple Crowd Prediction
+        </h3>
+
+        <div
+          class="result-count"
+          id="result-count"
+        >
+          -- Devotees
+        </div>
+
+        <div
+          id="result-subtext"
+          style="
+            font-size:13px;
+            color:#555;
+            margin-top:4px;
+          "
+        >
+          Select a date and time to get prediction
+        </div>
+
+      </div>
+
+
+      <div
+        id="result-badge"
+        class="result-status-pill status-moderate"
+      >
+        Moderate Crowd
+      </div>
+
+    </div>
+
+
+    <!-- ====================================================
+         24 HOUR BREAKDOWN
+         ==================================================== -->
+
+    <h2 class="timeline-section-title">
+
+      <i class="fa-solid fa-timeline"></i>
+
+      24-Hour Predictive Breakdown
+
+    </h2>
+
+
+    <div
+      class="hourly-grid"
+      id="hourly-grid"
+    ></div>
+
+
+    <!-- ====================================================
+         INFORMATION
+         ==================================================== -->
+
+    <div class="info-note">
+
+      <strong>
+
+        <i class="fa-solid fa-circle-info"></i>
+
+        How the Prediction Works:
+
+      </strong>
+
+      The crowd prediction is generated using a machine
+      learning model trained on historical crowd observations.
+
+      The model considers the selected temple, selected date,
+      day of week, month, time, weekend status and festival status.
+
+      Festival status is automatically determined from the
+      temple festival database.
+
+      During temple-closed hours, the system displays
+      <strong>Closed</strong> instead of predicting footfall.
+
+    </div>
+
+  </main>
+
+
+  <!-- ======================================================
+       FOOTER
+       ====================================================== -->
+
+  <footer class="dark-footer">
+
+    <p>
+      © 2026 SriMandiram. All rights reserved.
+    </p>
+
+  </footer>
+
+
+  <!-- ======================================================
+       ML CONTROLLER
+       ====================================================== -->
+
+  <script>
+
+    /* ======================================================
+       ML API
+       ====================================================== */
+
+    const API_URL =
+      'https://srimandiram-crowd-api.onrender.com';
+
+
+    /* ======================================================
+       TEMPLE INFORMATION
+
+       IMPORTANT:
+       These slugs must match the ML API categories.
+       ====================================================== */
+
+    const TEMPLE_NAMES = {
+
+      dwarkadhish: {
+        name: 'Shri Dwarkadhish Temple',
+        loc: 'Dwarka, Gujarat'
+      },
+
+      somnath: {
+        name: 'Somnath Temple',
+        loc: 'Veraval, Gujarat'
+      },
+
+      nageshwar: {
+        name: 'Nageshwar Jyotirling',
+        loc: 'Dwarka, Gujarat'
+      },
+
+      sarangpur: {
+        name: 'Saranpur Hanuman Temple',
+        loc: 'Saranpur, Gujarat'
+      },
+
+      ambaji: {
+        name: 'Ambaji Temple',
+        loc: 'Banaskantha, Gujarat'
+      }
+
+    };
+
+
+    /* ======================================================
+       SUPABASE TEMPLE IDs
+       ====================================================== */
+
+    const TEMPLE_IDS = {
+
+      ambaji:
+        'e0809bc3-7e82-4aa0-a1c9-179315a71ccb',
+
+      nageshwar:
+        'c5490a49-d546-463e-8fd0-f330c930127a',
+
+      sarangpur:
+        '79f0f917-64f1-46f9-a7cb-fc9ed520af90',
+
+      dwarkadhish:
+        '84c1b932-0cfe-46a1-a30d-12cb13d8689c',
+
+      somnath:
+        '8cea3f0e-53cf-4419-8d59-a851e91e3988'
+
+    };
+
+
+    /* ======================================================
+       CURRENT TEMPLE
+
+       DO NOT automatically assume Dwarkadhish.
+       ====================================================== */
+
+    let currentSlug = null;
+
+    let currentFestival = null;
+
+
+    /* ======================================================
+       GET TEMPLE FROM URL / REFERRER
+       
+       Priority:
+       1. crowd.html?temple=somnath
+       2. Previous page URL ?temple=somnath
+       3. No temple -> null
+       ====================================================== */
+
+    function getTempleFromNavigation() {
+
+      /* ----------------------------------------------
+         1. Check current URL
+         ---------------------------------------------- */
+
+      const currentParams =
+        new URLSearchParams(
+          window.location.search
+        );
+
+      const currentTemple =
+        currentParams.get('temple');
+
+
+      if (
+        currentTemple &&
+        TEMPLE_NAMES[currentTemple]
+      ) {
+
+        return currentTemple;
+
+      }
+
+
+      /* ----------------------------------------------
+         2. Check previous page / referrer
+         ---------------------------------------------- */
+
+      if (document.referrer) {
+
+        try {
+
+          const referrerUrl =
+            new URL(
+              document.referrer,
+              window.location.origin
+            );
+
+          const referrerParams =
+            new URLSearchParams(
+              referrerUrl.search
+            );
+
+          const referrerTemple =
+            referrerParams.get('temple');
+
+
+          if (
+            referrerTemple &&
+            TEMPLE_NAMES[referrerTemple]
+          ) {
+
+            return referrerTemple;
+
+          }
+
+        }
+
+        catch (error) {
+
+          console.warn(
+            'Unable to read referrer temple:',
+            error
+          );
+
+        }
+
+      }
+
+
+      /* ----------------------------------------------
+         3. Nothing valid found
+         ---------------------------------------------- */
+
+      return null;
+
+    }
+
+
+    /* ======================================================
+       SHOW INVALID TEMPLE MESSAGE
+       ====================================================== */
+
+    function showInvalidTempleMessage() {
+
+      document.getElementById(
+        'temple-name'
+      ).textContent =
+        'Temple Not Selected';
+
+
+      document.getElementById(
+        'temple-location'
+      ).textContent =
+        'Please select a temple';
+
+
+      document.getElementById(
+        'result-temple-name'
+      ).textContent =
+        'Temple Crowd Prediction';
+
+
+      document.getElementById(
+        'result-count'
+      ).textContent =
+        '-- Devotees';
+
+
+      document.getElementById(
+        'result-subtext'
+      ).textContent =
+        'No valid temple was selected. Please return to the temple page and open Crowd Predictor again.';
+
+
+      document.getElementById(
+        'result-badge'
+      ).className =
+        'result-status-pill status-high';
+
+
+      document.getElementById(
+        'result-badge'
+      ).textContent =
+        'Temple Not Selected';
+
+
+      document.getElementById(
+        'festival-info'
+      ).innerHTML = `
+
+        <strong style="color:#b91c1c;">
+
+          <i class="fa-solid fa-circle-exclamation"></i>
+
+          No valid temple was selected.
+
+        </strong>
+
+        <div style="margin-top:5px;">
+
+          Please go back to the temple overview and
+          open the Crowd Predictor from there.
+
+        </div>
+
+      `;
+
+
+      document.getElementById(
+        'hourly-grid'
+      ).innerHTML = `
+
+        <div
+          style="
+            grid-column:1 / -1;
+            text-align:center;
+            padding:30px;
+          "
+        >
+
+          <i
+            class="fa-solid fa-triangle-exclamation"
+            style="font-size:30px;"
+          ></i>
+
+          <p>
+            Temple selection is missing.
+          </p>
+
+        </div>
+
+      `;
+
+    }
+
+
+    /* ======================================================
+       TEMPLE CLOSED HOURS
+       10 PM TO 5 AM
+       ====================================================== */
+
+    function isTempleClosed(hour) {
+
+      return (
+        hour >= 22 ||
+        hour <= 5
+      );
+
+    }
+
+
+    /* ======================================================
+       POPULATE TIME DROPDOWN
+       ====================================================== */
+
+    function populateTimeDropdown() {
+
+      const select =
+        document.getElementById(
+          'time-select'
+        );
+
+
+      const currentHour =
+        new Date().getHours();
+
+
+      select.innerHTML = '';
+
+
+      for (
+        let h = 0;
+        h < 24;
+        h++
+      ) {
+
+        const option =
+          document.createElement(
+            'option'
+          );
+
+
+        option.value = h;
+
+
+        const period =
+          h >= 12
+            ? 'PM'
+            : 'AM';
+
+
+        const displayHour =
+          h % 12 === 0
+            ? 12
+            : h % 12;
+
+
+        option.text =
+          `${displayHour}:00 ${period}`;
+
+
+        if (h === currentHour) {
+
+          option.selected = true;
+
+        }
+
+
+        select.appendChild(option);
+
+      }
+
+    }
+
+
+    /* ======================================================
+       SET TODAY'S DATE
+       ====================================================== */
+
+    function setDefaultDate() {
+
+      const dateInput =
+        document.getElementById(
+          'date-select'
+        );
+
+
+      const today =
+        new Date();
+
+
+      const year =
+        today.getFullYear();
+
+
+      const month =
+        String(
+          today.getMonth() + 1
+        ).padStart(2, '0');
+
+
+      const day =
+        String(
+          today.getDate()
+        ).padStart(2, '0');
+
+
+      dateInput.value =
+        `${year}-${month}-${day}`;
+
+    }
+
+
+    /* ======================================================
+       CHECK FESTIVAL FROM SUPABASE
+       ====================================================== */
+
+    async function checkFestival(
+      selectedDate
+    ) {
+
+      currentFestival = null;
+
+
+      const festivalInfo =
+        document.getElementById(
+          'festival-info'
+        );
+
+
+      const templeId =
+        TEMPLE_IDS[currentSlug];
+
+
+      if (!templeId) {
+
+        festivalInfo.innerHTML = `
+
+          <strong style="color:#b91c1c;">
+
+            <i class="fa-solid fa-circle-exclamation"></i>
+
+            Invalid temple selected.
+
+          </strong>
+
+        `;
+
+        return;
+
+      }
+
+
+      if (!selectedDate) {
+
+        festivalInfo.innerHTML = `
+
+          <strong style="color:#6b7280;">
+
+            <i class="fa-solid fa-calendar"></i>
+
+            Please select a date.
+
+          </strong>
+
+        `;
+
+        return;
+
+      }
+
+
+      try {
+
+        if (!window.sbClient) {
+
+          console.warn(
+            'Supabase client not available.'
+          );
+
+
+          festivalInfo.innerHTML = `
+
+            <strong style="color:#6b7280;">
+
+              <i class="fa-solid fa-circle-info"></i>
+
+              Festival information unavailable.
+
+            </strong>
+
+          `;
+
+          return;
+
+        }
+
+
+        const {
+          data,
+          error
+        } = await window.sbClient
+
+          .from('temple_festivals')
+
+          .select(`
+            festival_name,
+            festival_description,
+            importance,
+            crowd_impact
+          `)
+
+          .eq(
+            'temple_id',
+            templeId
+          )
+
+          .eq(
+            'festival_date',
+            selectedDate
+          )
+
+          .maybeSingle();
+
+
+        if (error) {
+
+          throw error;
+
+        }
+
+
+        currentFestival =
+          data || null;
+
+
+        /* ----------------------------------------------
+           FESTIVAL FOUND
+           ---------------------------------------------- */
+
+        if (currentFestival) {
+
+          festivalInfo.innerHTML = `
+
+            <strong style="color:#9d6d1d;">
+
+              <i class="fa-solid fa-om"></i>
+
+              ${currentFestival.festival_name}
+
+            </strong>
+
+            ${
+              currentFestival.festival_description
+                ? `
+                  <div
+                    style="
+                      margin-top:5px;
+                      line-height:1.5;
+                    "
+                  >
+                    ${currentFestival.festival_description}
+                  </div>
+                `
+                : ''
+            }
+
+            <div
+              style="
+                margin-top:7px;
+                font-size:12px;
+                color:#8a6a2d;
+              "
+            >
+
+              Crowd Impact:
+
+              <strong>
+                ${
+                  currentFestival.crowd_impact
+                    ? currentFestival.crowd_impact.replace(
+                        /_/g,
+                        ' '
+                      )
+                    : 'Normal'
+                }
+              </strong>
+
+              ${
+                currentFestival.importance === 'major'
+                  ? ' • Major Festival'
+                  : ''
+              }
+
+            </div>
+
+          `;
+
+        }
+
+
+        /* ----------------------------------------------
+           NORMAL DAY
+           ---------------------------------------------- */
+
+        else {
+
+          festivalInfo.innerHTML = `
+
+            <strong style="color:#6b7280;">
+
+              <i class="fa-solid fa-sun"></i>
+
+              Normal Day
+
+            </strong>
+
+            <div
+              style="
+                margin-top:5px;
+                line-height:1.5;
+              "
+            >
+
+              No major festival is recorded for this
+              temple on the selected date.
+
+            </div>
+
+          `;
+
+        }
+
+      }
+
+
+      catch (error) {
+
+        console.error(
+          'Festival lookup error:',
+          error
+        );
+
+
+        currentFestival = null;
+
+
+        festivalInfo.innerHTML = `
+
+          <strong style="color:#b45309;">
+
+            <i class="fa-solid fa-triangle-exclamation"></i>
+
+            Festival information could not be loaded.
+
+          </strong>
+
+        `;
+
+      }
+
+    }
+
+
+    /* ======================================================
+       GET ML PREDICTION
+       ====================================================== */
+
+    async function getPrediction(hour) {
+
+      const dateInput =
+        document.getElementById(
+          'date-select'
+        );
+
+
+      const selectedDate =
+        dateInput.value;
+
+
+      if (!selectedDate) {
+
+        return {
+
+          error: true,
+
+          message:
+            'Please select a date'
+
+        };
+
+      }
+
+
+      /* ----------------------------------------------
+         Make sure a temple exists
+         ---------------------------------------------- */
+
+      if (
+        !currentSlug ||
+        !TEMPLE_NAMES[currentSlug]
+      ) {
+
+        return {
+
+          error: true,
+
+          message:
+            'No valid temple selected'
+
+        };
+
+      }
+
+
+      /* ----------------------------------------------
+         DATE FEATURES
+         ---------------------------------------------- */
+
+      const date =
+        new Date(
+          `${selectedDate}T00:00:00`
+        );
+
+
+      const dayOfWeek =
+        date.getDay();
+
+
+      const month =
+        date.getMonth() + 1;
+
+
+      const dayOfMonth =
+        date.getDate();
+
+
+      const isWeekend =
+        (
+          dayOfWeek === 0 ||
+          dayOfWeek === 6
+        )
+          ? 1
+          : 0;
+
+
+      /* ----------------------------------------------
+         FESTIVAL FROM SUPABASE
+         ---------------------------------------------- */
+
+      const isFestival =
+        currentFestival
+          ? 1
+          : 0;
+
+
+      try {
+
+        console.log(
+          'Sending prediction request:',
+          {
+            temple: currentSlug,
+            selected_date: selectedDate,
+            day_of_week: dayOfWeek,
+            month: month,
+            day_of_month: dayOfMonth,
+            hour: hour,
+            minute: 0,
+            is_weekend: isWeekend,
+            is_festival: isFestival
+          }
+        );
+
+
+        const response =
+          await fetch(
+            `${API_URL}/predict`,
+            {
+
+              method: 'POST',
+
+              headers: {
+
+                'Content-Type':
+                  'application/json'
+
+              },
+
+              body:
+                JSON.stringify({
+
+                  temple:
+                    currentSlug,
+
+                  selected_date:
+                    selectedDate,
+
+                  day_of_week:
+                    dayOfWeek,
+
+                  month:
+                    month,
+
+                  day_of_month:
+                    dayOfMonth,
+
+                  hour:
+                    hour,
+
+                  minute:
+                    0,
+
+                  is_weekend:
+                    isWeekend,
+
+                  is_festival:
+                    isFestival
+
+                })
+
+            }
+          );
+
+
+        if (!response.ok) {
+
+          throw new Error(
+            `API Error: ${response.status}`
+          );
+
+        }
+
+
+        return await response.json();
+
+      }
+
+
+      catch (error) {
+
+        console.error(
+          'Prediction API error:',
+          error
+        );
+
+
+        return {
+
+          error: true,
+
+          message:
+            'Unable to connect to prediction server'
+
+        };
+
+      }
+
+    }
+
+
+    /* ======================================================
+       STATUS CSS
+       ====================================================== */
+
+    function getStatusClass(level) {
+
+      if (
+        level === 'Low'
+      ) {
+
+        return 'status-low';
+
+      }
+
+
+      if (
+        level === 'High'
+      ) {
+
+        return 'status-high';
+
+      }
+
+
+      return 'status-moderate';
+
+    }
+
+
+    /* ======================================================
+       WAITING TIME
+       ====================================================== */
+
+    function getWaitTime(crowd) {
+
+      if (
+        crowd < 200
+      ) {
+
+        return 'Under 5 mins wait';
+
+      }
+
+
+      if (
+        crowd < 500
+      ) {
+
+        return '15-25 mins wait';
+
+      }
+
+
+      if (
+        crowd < 1000
+      ) {
+
+        return '25-45 mins wait';
+
+      }
+
+
+      return '45-60+ mins wait';
+
+    }
+
+
+    /* ======================================================
+       MAIN PREDICTION
+       ====================================================== */
+
+    async function updatePrediction() {
+
+      if (
+        !currentSlug ||
+        !TEMPLE_NAMES[currentSlug]
+      ) {
+
+        showInvalidTempleMessage();
+
+        return;
+
+      }
+
+
+      const selectedHour =
+        parseInt(
+          document
+            .getElementById(
+              'time-select'
+            )
+            .value
+        );
+
+
+      const selectedDate =
+        document
+          .getElementById(
+            'date-select'
+          )
+          .value;
+
+
+      const countEl =
+        document.getElementById(
+          'result-count'
+        );
+
+
+      const subtextEl =
+        document.getElementById(
+          'result-subtext'
+        );
+
+
+      const badgeEl =
+        document.getElementById(
+          'result-badge'
+        );
+
+
+      const resultTempleName =
+        document.getElementById(
+          'result-temple-name'
+        );
+
+
+      /* ----------------------------------------------
+         ALWAYS SHOW CURRENT TEMPLE
+         ---------------------------------------------- */
+
+      const temple =
+        TEMPLE_NAMES[currentSlug];
+
+
+      resultTempleName.textContent =
+        `${temple.name} - Crowd Prediction`;
+
+
+      document.getElementById(
+        'temple-name'
+      ).textContent =
+        `${temple.name} - Crowd Predictor`;
+
+
+      document.getElementById(
+        'temple-location'
+      ).textContent =
+        temple.loc;
+
+
+      /* ----------------------------------------------
+         FESTIVAL INFORMATION
+         ---------------------------------------------- */
+
+      await checkFestival(
+        selectedDate
+      );
+
+
+      /* ----------------------------------------------
+         CLOSED HOURS
+         ---------------------------------------------- */
+
+      if (
+        isTempleClosed(
+          selectedHour
+        )
+      ) {
+
+        countEl.textContent =
+          '0 Devotees (Closed)';
+
+
+        subtextEl.textContent =
+          'Temple doors are closed during this time.';
+
+
+        badgeEl.className =
+          'result-status-pill status-moderate';
+
+
+        badgeEl.textContent =
+          'Temple Closed';
+
+
+        await renderHourlyGrid(
+          selectedHour
+        );
+
+
+        return;
+
+      }
+
+
+      /* ----------------------------------------------
+         LOADING
+         ---------------------------------------------- */
+
+      countEl.textContent =
+        'Loading...';
+
+
+      subtextEl.textContent =
+        'Getting ML prediction...';
+
+
+      badgeEl.className =
+        'result-status-pill status-moderate';
+
+
+      badgeEl.textContent =
+        'Calculating';
+
+
+      /* ----------------------------------------------
+         GET PREDICTION
+         ---------------------------------------------- */
+
+      const result =
+        await getPrediction(
+          selectedHour
+        );
+
+
+      /* ----------------------------------------------
+         API ERROR
+         ---------------------------------------------- */
+
+      if (
+        result.error
+      ) {
+
+        countEl.textContent =
+          '-- Devotees';
+
+
+        subtextEl.textContent =
+          result.message ||
+          'Prediction server is not available.';
+
+
+        badgeEl.className =
+          'result-status-pill status-high';
+
+
+        badgeEl.textContent =
+          'Offline';
+
+
+        return;
+
+      }
+
+
+      /* ----------------------------------------------
+         SUCCESS
+         ---------------------------------------------- */
+
+      const crowd =
+        result.predicted_crowd;
+
+
+      const status =
+        result.crowd_level;
+
+
+      countEl.textContent =
+        `~${crowd} Devotees`;
+
+
+      subtextEl.textContent =
+        `ETA of Darshan: ${getWaitTime(crowd)}`;
+
+
+      badgeEl.className =
+        `result-status-pill ${getStatusClass(status)}`;
+
+
+      badgeEl.textContent =
+        `${status} Crowd`;
+
+
+      /* ----------------------------------------------
+         HOURLY GRID
+         ---------------------------------------------- */
+
+      await renderHourlyGrid(
+        selectedHour
+      );
+
+    }
+
+
+    /* ======================================================
+       RENDER 24-HOUR PREDICTIONS
+       ====================================================== */
+
+    async function renderHourlyGrid(
+      activeHour
+    ) {
+
+      const grid =
+        document.getElementById(
+          'hourly-grid'
+        );
+
+
+      grid.innerHTML = `
+
+        <div
+          style="
+            grid-column:1 / -1;
+            text-align:center;
+            padding:20px;
+          "
+        >
+
+          Loading predictions...
+
+        </div>
+
+      `;
+
+
+      let html = '';
+
+
+      /* ----------------------------------------------
+         PROCESS EACH HOUR
+         ---------------------------------------------- */
+
+      for (
+        let h = 0;
+        h < 24;
+        h++
+      ) {
+
+        const period =
+          h >= 12
+            ? 'PM'
+            : 'AM';
+
+
+        const displayHour =
+          h % 12 === 0
+            ? 12
+            : h % 12;
+
+
+        const timeLabel =
+          `${displayHour} ${period}`;
+
+
+        const isActive =
+          h === activeHour
+            ? 'active-hour'
+            : '';
+
+
+        /* ----------------------------------------------
+           CLOSED HOURS
+           ---------------------------------------------- */
+
+        if (
+          isTempleClosed(h)
+        ) {
+
+          html += `
+
+            <div
+              class="hour-card ${isActive} night-hour"
+            >
+
+              <div class="hour-time">
+                ${timeLabel}
+              </div>
+
+              <div class="hour-crowd">
+                Closed
+              </div>
+
+              <span
+                class="hour-tag status-moderate"
+              >
+                Temple Closed
+              </span>
+
+            </div>
+
+          `;
+
+          continue;
+
+        }
+
+
+        /* ----------------------------------------------
+           GET PREDICTION
+           ---------------------------------------------- */
+
+        const result =
+          await getPrediction(h);
+
+
+        let crowdText =
+          '--';
+
+
+        let status =
+          'Loading';
+
+
+        let statusClass =
+          'status-moderate';
+
+
+        if (
+          !result.error
+        ) {
+
+          crowdText =
+            `~${result.predicted_crowd}`;
+
+
+          status =
+            result.crowd_level;
+
+
+          statusClass =
+            getStatusClass(
+              status
+            );
+
+        }
+
+
+        /* ----------------------------------------------
+           HOUR CARD
+           ---------------------------------------------- */
+
+        html += `
+
+          <div
+            class="hour-card ${isActive}"
+          >
+
+            <div class="hour-time">
+              ${timeLabel}
+            </div>
+
+            <div class="hour-crowd">
+              ${crowdText}
+            </div>
+
+            <span
+              class="hour-tag ${statusClass}"
+            >
+              ${status}
+            </span>
+
+          </div>
+
+        `;
+
+      }
+
+
+      grid.innerHTML =
+        html;
+
+    }
+
+
+    /* ======================================================
+       PAGE INITIALIZATION
+       ====================================================== */
+
+    document.addEventListener(
+      'DOMContentLoaded',
+      async () => {
+
+        /* ----------------------------------------------
+           GET TEMPLE
+           ---------------------------------------------- */
+
+        currentSlug =
+          getTempleFromNavigation();
+
+
+        console.log(
+          'Selected temple:',
+          currentSlug
+        );
+
+
+        /* ----------------------------------------------
+           NO VALID TEMPLE
+           ---------------------------------------------- */
+
+        if (
+          !currentSlug ||
+          !TEMPLE_NAMES[currentSlug]
+        ) {
+
+          showInvalidTempleMessage();
+
+          return;
+
+        }
+
+
+        /* ----------------------------------------------
+           GET TEMPLE INFORMATION
+           ---------------------------------------------- */
+
+        const temple =
+          TEMPLE_NAMES[currentSlug];
+
+
+        /* ----------------------------------------------
+           UPDATE PAGE TITLE
+           ---------------------------------------------- */
+
+        document.title =
+          `${temple.name} - Crowd Predictor | SriMandiram`;
+
+
+        /* ----------------------------------------------
+           UPDATE TEMPLE HEADER
+           ---------------------------------------------- */
+
+        document
+          .getElementById(
+            'temple-name'
+          )
+          .textContent =
+          `${temple.name} - Crowd Predictor`;
+
+
+        document
+          .getElementById(
+            'temple-location'
+          )
+          .textContent =
+          temple.loc;
+
+
+        document
+          .getElementById(
+            'result-temple-name'
+          )
+          .textContent =
+          `${temple.name} - Crowd Prediction`;
+
+
+        /* ----------------------------------------------
+           BACK BUTTON
+           ---------------------------------------------- */
+
+        document
+          .getElementById(
+            'back-link'
+          )
+          .href =
+          `temple.html?temple=${encodeURIComponent(currentSlug)}`;
+
+
+        /* ----------------------------------------------
+           TIME
+           ---------------------------------------------- */
+
+        populateTimeDropdown();
+
+
+        /* ----------------------------------------------
+           DATE
+           ---------------------------------------------- */
+
+        setDefaultDate();
+
+
+        /* ----------------------------------------------
+           INITIAL PREDICTION
+           ---------------------------------------------- */
+
+        await updatePrediction();
+
+      }
+
+    );
+
+  </script>
+
+</body>
+
+</html>

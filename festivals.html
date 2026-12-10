@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temple Festivals & Celebrations | SriMandiram</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <!-- Supabase Client SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
+
+    <!-- EXACT REQUESTED STYLESHEET EMBEDDED TO PREVENT ANY MISSING CLASS ISSUES -->
+    <style>
+        :root {
+          --primary-gold: #c69238;
+          --dark-gold: #9d6d1d;
+          --gold-hover: #b47a1f;
+          --fest-green: #059669;
+          --fest-green-bg: #ecfdf5;
+          --text-dark: #1b1b1b;
+          --text-muted: #555555;
+          --cream-bg: #fdfaf3;
+          --card-bg: #ffffff;
+          --border-color: #ebdccb;
+          --footer-bg: #1c130d;
+          --font-serif: 'Playfair Display', Georgia, serif;
+          --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+        }
+
+        body {
+          font-family: var(--font-sans);
+          background-color: var(--cream-bg);
+          color: var(--text-dark);
+          line-height: 1.6;
+        }
+
+        /* ================= HEADER ================= */
+        .detail-header {
+          background: #ffffff;
+          border-bottom: 1px solid var(--border-color);
+          padding: 14px 0;
+        }
+
+        .nav-container {
+          max-width: 1040px;
+          margin: 0 auto;
+          padding: 0 20px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+
+        .detail-brand {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          text-decoration: none;
+        }
+
+        .brand-logo-img {
+          height: 46px;
+          width: auto;
+          object-fit: contain;
+        }
+
+        .brand-name {
+          font-family: var(--font-serif);
+          font-size: 20px;
+          font-weight: 700;
+          color: var(--dark-gold);
+          line-height: 1.2;
+        }
+
+        .brand-tagline {
+          font-size: 11px;
+          color: var(--text-muted);
+        }
+
+        .detail-nav {
+          display: flex;
+          gap: 24px;
+          align-items: center;
+        }
+
+        .detail-nav a {
+          text-decoration: none;
+          font-size: 14px;
+          font-weight: 500;
+          color: #374151;
+          transition: color 0.2s ease;
+        }
+
+        .detail-nav a:hover,
+        .detail-nav a.active {
+          color: var(--dark-gold);
+          font-weight: 600;
+        }
+
+        /* ================= MAIN CONTAINER ================= */
+        .festivals-container {
+          max-width: 920px;
+          margin: 36px auto 60px;
+          padding: 0 20px;
+        }
+
+        /* Breadcrumb Navigation */
+        .breadcrumb-nav {
+          margin-bottom: 22px;
+        }
+
+        .breadcrumb-nav a {
+          color: var(--dark-gold);
+          text-decoration: none;
+          font-size: 14px;
+          font-weight: 600;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          transition: color 0.2s ease, transform 0.2s ease;
+        }
+
+        .breadcrumb-nav a:hover {
+          color: var(--gold-hover);
+          transform: translateX(-3px);
+        }
+
+        /* Header Card */
+        .festivals-header-card {
+          background: var(--card-bg);
+          border: 1px solid var(--border-color);
+          border-radius: 16px;
+          padding: 28px 34px;
+          box-shadow: 0 4px 18px rgba(180, 122, 31, 0.05);
+          margin-bottom: 28px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+
+        .festivals-header-card h1 {
+          font-family: var(--font-serif);
+          font-size: 32px;
+          font-weight: 700;
+          color: var(--dark-gold);
+          margin-bottom: 4px;
+        }
+
+        .festivals-header-card p {
+          font-size: 14px;
+          color: var(--text-muted);
+          display: flex;
+          align-items: center;
+          gap: 6px;
+        }
+
+        .festivals-header-card p i {
+          color: var(--primary-gold);
+        }
+
+        .tag-festival-count {
+          background-color: var(--fest-green-bg);
+          border: 1px solid #a7f3d0;
+          color: var(--fest-green);
+          padding: 8px 18px;
+          border-radius: 30px;
+          font-size: 13px;
+          font-weight: 700;
+          white-space: nowrap;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+        }
+
+        /* Festivals List */
+        .festivals-grid {
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+        }
+
+        .festival-item-card {
+          background: var(--card-bg);
+          border: 1px solid var(--border-color);
+          border-radius: 16px;
+          padding: 26px 30px;
+          box-shadow: 0 4px 18px rgba(180, 122, 31, 0.04);
+          transition: all 0.25s ease;
+          position: relative;
+          overflow: hidden;
+        }
+
+        .festival-item-card::before {
+          content: '';
+          position: absolute;
+          left: 0;
+          top: 0;
+          bottom: 0;
+          width: 4px;
+          background: linear-gradient(180deg, var(--fest-green) 0%, var(--primary-gold) 100%);
+        }
+
+        .festival-item-card:hover {
+          transform: translateY(-3px);
+          box-shadow: 0 8px 24px rgba(198, 146, 56, 0.1);
+          border-color: var(--primary-gold);
+        }
+
+        .festival-top-row {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 12px;
+        }
+
+        .festival-title-box {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+        }
+
+        .festival-icon-circle {
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          background: var(--fest-green-bg);
+          color: var(--fest-green);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 17px;
+          border: 1px solid #d1fae5;
+          flex-shrink: 0;
+        }
+
+        .festival-title-box h2 {
+          font-family: var(--font-serif);
+          font-size: 20px;
+          font-weight: 700;
+          color: var(--text-dark);
+        }
+
+        .festival-tithi-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 13px;
+          font-weight: 600;
+          color: var(--fest-green);
+          background: var(--fest-green-bg);
+          padding: 6px 14px;
+          border-radius: 20px;
+          border: 1px solid #a7f3d0;
+          white-space: nowrap;
+        }
+
+        .festival-section-block {
+          margin-top: 10px;
+        }
+
+        .festival-section-block h4 {
+          font-size: 13px;
+          font-weight: 700;
+          color: var(--dark-gold);
+          margin-bottom: 3px;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+        }
+
+        .festival-section-block p {
+          font-size: 14px;
+          color: var(--text-muted);
+          line-height: 1.6;
+        }
+
+        /* Footer */
+        .dark-footer {
+          background-color: var(--footer-bg);
+          color: #9ca3af;
+          padding: 36px 0 24px;
+          margin-top: 60px;
+          font-size: 13px;
+        }
+
+        .footer-container {
+          max-width: 920px;
+          margin: 0 auto;
+          padding: 0 20px;
+          text-align: center;
+        }
+
+        @media (max-width: 650px) {
+          .festivals-header-card {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 14px;
+          }
+          .festival-top-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+          }
+        }
+    </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="detail-header">
+    <div class="nav-container">
+      <a href="index.html" class="detail-brand">
+        <img src="assets/images/final logo.png" alt="SriMandiram Logo" class="brand-logo-img">
+        <div>
+          <span class="brand-name">SriMandiram</span>
+          <span class="brand-tagline">Divine Places, Spiritual Journeys</span>
+        </div>
+      </a>
+      <nav class="detail-nav">
+        <a href="index.html">Home</a>
+        <a href="account.html">My Account</a>
+        <a href="index.html#temples">Popular Temples</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="festivals-container">
+    <!-- Breadcrumb Back Link -->
+    <div class="breadcrumb-nav">
+      <a id="back-link" href="temple.html">
+        <i class="fa-solid fa-arrow-left"></i> 
+        <span>Back to Temple Overview</span>
+      </a>
+    </div>
+
+    <!-- Header Card -->
+    <div class="festivals-header-card">
+      <div>
+        <h1 id="temple-festivals-title">Temple Festivals & Celebrations</h1>
+        <p><i class="fa-solid fa-location-dot"></i> <span id="temple-location">Sanctuary Calendar</span></p>
+      </div>
+      <div class="tag-festival-count" id="festival-count-badge">
+        <i class="fa-solid fa-calendar-days"></i> <span id="count-text">0 Celebrations</span>
+      </div>
+    </div>
+
+    <!-- Festivals List Grid -->
+    <div class="festivals-grid" id="festivals-list">
+      <!-- Dynamically populated based on selected temple -->
+    </div>
+  </main>
+
+  <footer class="dark-footer">
+    <div class="footer-container">
+      <p>© 2026 SriMandiram. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- CONTROLLER SCRIPT -->
+  <script>
+    // Comprehensive festival database containing all celebrations for each temple
+    const templeFestivalsDatabase = {
+      dwarkadhish: {
+        name: "Shri Dwarkadhish Temple",
+        location: "Dwarka, Gujarat",
+        festivals: [
+          { title: "Janmashtami Mahotsav", tithi: "Bhadrapada Vad Ashtami", significance: "The divine birth celebration of Lord Krishna marked by midnight abhishek, devotional music, and majestic temple decorations.", timing: "Midnight Maha Mangla & Special Darshan" },
+          { title: "Holi & Dhuleti Utsav", tithi: "Phalguna Purnima", significance: "Vibrant festival of colors celebrated with traditional abhishek, Gulal, and cultural gatherings inside the sacred temple complex.", timing: "Morning to Evening" },
+          { title: "Annakut / Govardhan Puja", tithi: "Kartik Shukla Pratipada", significance: "Grand offering of 56 divine bhogs (Chhappan Bhog) to Lord Dwarkadhish following Deepavali celebrations.", timing: "12:00 PM Rajbhog" },
+          { title: "Dev Ujani Ekadashi / Prabodhini", tithi: "Kartik Shukla Ekadashi", significance: "Marks the awakening of the deities after Chaturmas, initiating sacred wedding ceremonies and holy yatras.", timing: "All Day Rituals" },
+          { title: "Rathyatra Mahotsav", tithi: "Ashadh Shukla Dwitiya", significance: "Holy chariot procession celebrating Lord Krishna's divine journey through the historic town of Dwarka.", timing: "8:00 AM Onwards" }
+        ]
+      },
+      somnath: {
+        name: "Somnath Temple",
+        location: "Prabhas Patan, Veraval",
+        festivals: [
+          { title: "Maha Shivaratri Utsav", tithi: "Magha Vad Chaturdashi", significance: "The supreme night of Lord Shiva featuring four prahar pujas, continuous rudrabhishek, and special laser light displays.", timing: "All Night Vigil & Special Abhishek" },
+          { title: "Kartik Purnima Mela", tithi: "Kartik Purnima", significance: "Grand holy fair and magnificent sandhya aarti on the holy shores of the Arabian Sea.", timing: "Evening Aarti & Mela" },
+          { title: "Sawan Somvar Special Aartis", tithi: "Shravan Mondays", significance: "Weekly special abhisheks, grand floral shringars, and Vedic chanting throughout the holy month of Shravana.", timing: "Every Monday (Morning & Evening)" },
+          { title: "Gudi Padwa / Hindu New Year", tithi: "Chaitra Shukla Pratipada", significance: "Traditional flag hoisting ceremony and commencement of the spiritual calendar year.", timing: "Morning Darshan" },
+          { title: "Nag Panchami", tithi: "Shravan Shukla Panchami", significance: "Special worship of Lord Shiva's divine serpent adornments with milk offerings and special prayers.", timing: "Full Day Darshan" }
+        ]
+      },
+      sarangpur: {
+        name: "Saranpur Hanuman Temple",
+        location: "Sarangpur, Botad",
+        festivals: [
+          { title: "Hanuman Jayanti Mahotsav", tithi: "Chaitra Shukla Purnima", significance: "Massive gathering of devotees to celebrate Kashtbhanjan Dev with grand abhishek, heavy sindoor offering, and food distribution.", timing: "5:00 AM Onwards" },
+          { title: "Salangpur Yagna for World Peace", tithi: "Jyeshtha Shukla Purnima", significance: "Annual mahayagna conducted in the temple courtyards for universal well-being and obstacle removal.", timing: "Morning Session" },
+          { title: "Sharad Poonam Utsav", tithi: "Ashwin Purnima", significance: "Special milk offering (Dudh Poha) prasadam distribution under the autumn full moon before Kashtbhanjan Dev.", timing: "Night Darshan" },
+          { title: "Diwali & Annakut", tithi: "Kartik Amavasya / Pratipada", significance: "Sparkling illumination of the giant Hanuman idol and grand Annakut food presentation.", timing: "Evening Darshan" },
+          { title: "Bhima Ekadashi", tithi: "Ashadh Shukla Ekadashi", significance: "Special fasting and grand recitation of Hanuman Chalisa circles by thousands of devotees.", timing: "All Day" }
+        ]
+      },
+      ambaji: {
+        name: "Ambaji Temple",
+        location: "Banaskantha, Gujarat",
+        festivals: [
+          { title: "Bhadarvi Poonam Maha Mela", tithi: "Bhadrapada Purnima", significance: "One of Gujarat's largest religious fairs where millions of pilgrims walk barefoot to worship Goddess Amba on Gabbar Hill.", timing: "7-Day Grand Festival" },
+          { title: "Navratri Mahotsav", tithi: "Ashwin Shukla 1st to 9th", significance: "Nine nights of sacred worship, devotion, and recitation of holy stotras honoring the Divine Mother.", timing: "Evening Aarti & Garba" },
+          { title: "Poshik Purnima", tithi: "Pausha Purnima", significance: "Special birthday celebration of Ambaji Mata with grand chariot rides and special abhishek rituals.", timing: "All Day" },
+          { title: "Chaitra Navratri", tithi: "Chaitra Shukla 1st to 9th", significance: "Spring festival of spiritual cleansing and special Ghatasthapana rituals at the holy Viso Yantra.", timing: "Morning & Evening Rituals" }
+        ]
+      },
+      nageshwar: {
+        name: "Nageshwar Jyotirling",
+        location: "Dwarka, Gujarat",
+        festivals: [
+          { title: "Maha Shivaratri Jagran", tithi: "Magha Vad Chaturdashi", significance: "All-night chanting of the Panchakshari Mantra before the colossal statue of Lord Nageshwar.", timing: "Nightlong Vigil" },
+          { title: "Shravan Maas Rudrabhishek", tithi: "Shravan Maas", significance: "Special daily milk and water abhishek performed by pilgrims seeking protection from negative influences.", timing: "Morning Slots" },
+          { title: "Tripurari Purnima", tithi: "Kartik Purnima", significance: "Lighting of thousands of sacred earthen lamps around the temple tank.", timing: "Evening Illumination" }
+        ]
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get('temple') || 'dwarkadhish';
+
+      // Set back link
+      const backLink = document.getElementById('back-link');
+      if (backLink) {
+        backLink.href = `temple.html?temple=${slug}`;
+      }
+
+      const templeData = templeFestivalsDatabase[slug] || templeFestivalsDatabase.dwarkadhish;
+
+      // Update Header Info
+      document.getElementById('temple-festivals-title').textContent = `${templeData.name} - Festivals`;
+      document.getElementById('temple-location').textContent = templeData.location;
+      document.getElementById('count-text').textContent = `${templeData.festivals.length} Celebrations`;
+
+      // Render Festival Cards into #festivals-list
+      const listContainer = document.getElementById('festivals-list');
+      listContainer.innerHTML = templeData.festivals.map(f => `
+        <div class="festival-item-card">
+          <div class="festival-top-row">
+            <div class="festival-title-box">
+              <div class="festival-icon-circle">
+                <i class="fa-solid fa-calendar-star"></i>
+              </div>
+              <h2>${f.title}</h2>
+            </div>
+            <span class="festival-tithi-pill">
+              <i class="fa-regular fa-calendar"></i> ${f.tithi}
+            </span>
+          </div>
+
+          <div class="festival-section-block" style="margin-bottom: 12px;">
+            <h4><i class="fa-solid fa-circle-info"></i> Significance & Rituals</h4>
+            <p>${f.significance}</p>
+          </div>
+
+          <div class="festival-section-block">
+            <h4><i class="fa-regular fa-clock"></i> Celebration Timing</h4>
+            <p>${f.timing}</p>
+          </div>
+        </div>
+      `).join('');
+    });
+  </script>
+  <script src="js/i18n.js"></script>
+</body>
+</html>

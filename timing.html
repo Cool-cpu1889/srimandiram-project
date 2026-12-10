@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temple Timings & Aarti Schedule | SriMandiram</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <!-- Supabase Client SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
+
+    <style>
+        :root {
+          --primary-gold: #c69238;
+          --dark-gold: #9d6d1d;
+          --gold-hover: #b47a1f;
+          --fest-green: #059669;
+          --fest-green-bg: #ecfdf5;
+          --text-dark: #1b1b1b;
+          --text-muted: #555555;
+          --cream-bg: #fdfaf3;
+          --card-bg: #ffffff;
+          --border-color: #ebdccb;
+          --footer-bg: #1c130d;
+          --font-serif: 'Playfair Display', Georgia, serif;
+          --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--font-sans); background-color: var(--cream-bg); color: var(--text-dark); line-height: 1.6; }
+
+        .detail-header { background: #ffffff; border-bottom: 1px solid var(--border-color); padding: 14px 0; }
+        .nav-container { max-width: 1040px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; }
+        .detail-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+        .brand-logo-img { height: 46px; width: auto; object-fit: contain; }
+        .brand-name { font-family: var(--font-serif); font-size: 20px; font-weight: 700; color: var(--dark-gold); line-height: 1.2; }
+        .brand-tagline { font-size: 11px; color: var(--text-muted); }
+        .detail-nav { display: flex; gap: 24px; align-items: center; }
+        .detail-nav a { text-decoration: none; font-size: 14px; font-weight: 500; color: #374151; transition: color 0.2s ease; }
+        .detail-nav a:hover, .detail-nav a.active { color: var(--dark-gold); font-weight: 600; }
+
+        .timing-container { max-width: 920px; margin: 36px auto 60px; padding: 0 20px; }
+        .breadcrumb-nav { margin-bottom: 22px; }
+        .breadcrumb-nav a { color: var(--dark-gold); text-decoration: none; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; transition: color 0.2s ease, transform 0.2s ease; }
+        .breadcrumb-nav a:hover { color: var(--gold-hover); transform: translateX(-3px); }
+
+        .timing-header-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 28px 34px; box-shadow: 0 4px 18px rgba(180, 122, 31, 0.05); margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
+        .timing-header-card h1 { font-family: var(--font-serif); font-size: 28px; font-weight: 700; color: var(--dark-gold); margin-bottom: 4px; }
+        .timing-header-card p { font-size: 14px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+
+        /* Filter Controls */
+        .filter-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 18px 24px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+        .filter-title { font-weight: 700; font-size: 15px; color: var(--text-dark); display: flex; align-items: center; gap: 8px; }
+        .filter-btns { display: flex; gap: 8px; }
+        .filter-btn { background: #fdfaf3; border: 1px solid var(--border-color); padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: all 0.2s; }
+        .filter-btn.active, .filter-btn:hover { background: var(--dark-gold); color: #ffffff; border-color: var(--dark-gold); }
+
+        /* Timings List */
+        .timings-grid { display: flex; flex-direction: column; gap: 16px; }
+        .timing-item-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; padding: 22px 26px; box-shadow: 0 2px 10px rgba(180, 122, 31, 0.03); display: flex; justify-content: space-between; align-items: center; transition: transform 0.2s; }
+        .timing-item-card:hover { transform: translateY(-2px); border-color: var(--primary-gold); }
+        
+        .timing-info h3 { font-family: var(--font-serif); font-size: 18px; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; display: flex; align-items: center; gap: 10px; }
+        .timing-info p { font-size: 13px; color: var(--text-muted); }
+        
+        .timing-badge { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 8px 18px; border-radius: 30px; font-weight: 700; font-size: 14px; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; }
+
+        .type-tag { font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: 600; text-transform: uppercase; }
+        .type-aarti { background: #fee2e2; color: #dc2626; }
+        .type-bhog { background: #fef3c7; color: #d97706; }
+        .type-darshan { background: #e0f2fe; color: #0284c7; }
+
+        .dark-footer { background-color: var(--footer-bg); color: #9ca3af; padding: 36px 0 24px; margin-top: 60px; font-size: 13px; text-align: center; }
+
+        @media (max-width: 650px) {
+          .timing-header-card, .filter-card, .timing-item-card { flex-direction: column; align-items: flex-start; gap: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="detail-header">
+    <div class="nav-container">
+      <a href="index.html" class="detail-brand">
+        <img src="assets/images/final logo.png" alt="SriMandiram Logo" class="brand-logo-img">
+        <div>
+          <span class="brand-name">SriMandiram</span>
+          <span class="brand-tagline">Divine Places, Spiritual Journeys</span>
+        </div>
+      </a>
+      <nav class="detail-nav">
+        <a href="index.html">Home</a>
+        <a href="account.html">My Account</a>
+        <a href="index.html#temples">Popular Temples</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="timing-container">
+    <!-- Breadcrumb Back Link -->
+    <div class="breadcrumb-nav">
+      <a id="back-link" href="temple.html">
+        <i class="fa-solid fa-arrow-left"></i> 
+        <span>Back to Temple Overview</span>
+      </a>
+    </div>
+
+    <!-- Header Card -->
+    <div class="timing-header-card">
+      <div>
+        <h1 id="temple-timing-title">Temple Timings & Schedule</h1>
+        <p><i class="fa-solid fa-location-dot"></i> <span id="temple-location">Sanctuary Schedule</span></p>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-card">
+      <div class="filter-title">
+        <i class="fa-solid fa-filter" style="color: var(--dark-gold);"></i> Filter Schedule
+      </div>
+      <div class="filter-btns">
+        <button class="filter-btn active" onclick="filterTimings('all')">All</button>
+        <button class="filter-btn" onclick="filterTimings('Aarti')">Aarti</button>
+        <button class="filter-btn" onclick="filterTimings('Bhog')">Bhog</button>
+        <button class="filter-btn" onclick="filterTimings('Darshan')">Darshan</button>
+      </div>
+    </div>
+
+    <!-- Timings List Grid -->
+    <div class="timings-grid" id="timings-list">
+      <!-- Populated via script -->
+    </div>
+  </main>
+
+  <footer class="dark-footer">
+    <div class="container">
+      <p>© 2026 SriMandiram. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- CONTROLLER SCRIPT -->
+  <script>
+    // Real, authentic schedule data matching actual temple rituals
+    const templeTimingsDatabase = {
+      dwarkadhish: {
+        name: "Shri Dwarkadhish Temple",
+        location: "Dwarka, Gujarat",
+        schedule: [
+          { title: "Mangla Darshan & Aarti", type: "Aarti", time: "06:30 AM - 07:00 AM", desc: "First sacred morning awakening ritual of Lord Dwarkadhish." },
+          { title: "Morning Darshan & Shringar", type: "Darshan", time: "07:00 AM - 08:00 AM", desc: "Devotees witness the pristine morning deity adornment (Shringar)." },
+          { title: "Bhog Aarti", type: "Bhog", time: "10:30 AM - 11:00 AM", desc: "Offering of morning satvik bhog and sweets to the Lord." },
+          { title: "Madhyanha Darshan", type: "Darshan", time: "12:00 PM - 01:00 PM", desc: "Midday darshan session prior to afternoon temple closure." },
+          { title: "Sandhya Darshan & Aarti", type: "Aarti", time: "07:00 PM - 07:30 PM", desc: "Grand evening twilight aarti with blowing conch shells and bells." },
+          { title: "Shayan Aarti & Darshan", type: "Aarti", time: "08:30 PM - 09:30 PM", desc: "Final evening resting aarti before closing the sanctum doors." }
+        ]
+      },
+      somnath: {
+        name: "Somnath Temple",
+        location: "Prabhas Patan, Veraval",
+        schedule: [
+          { title: "Mandir Opening & Morning Aarti", type: "Aarti", time: "06:00 AM - 06:30 AM", desc: "Early morning opening ritual and first abhishek of the first Jyotirlinga." },
+          { title: "Morning Darshan & Abhishek", type: "Darshan", time: "06:30 AM - 12:00 PM", desc: "Dedicated hours for devotees to perform personal jalabhishek and darshan." },
+          { title: "Madhyanha Bhog", type: "Bhog", time: "12:00 PM - 12:30 PM", desc: "Midday food offering to Lord Somnath." },
+          { title: "Sandhya Aarti", type: "Aarti", time: "07:00 PM - 07:45 PM", desc: "Magnificent twilight aarti accompanied by resounding temple bells." },
+          { title: "Sound & Light Show (Jay Somnath)", type: "Darshan", time: "08:00 PM - 09:00 PM", desc: "Spectacular narration of Somnath's glorious history through lights and sound." }
+        ]
+      },
+      sarangpur: {
+        name: "Saranpur Hanuman Temple",
+        location: "Sarangpur, Botad",
+        schedule: [
+          { title: "Mangla Aarti (Kashtbhanjan Dev)", type: "Aarti", time: "05:30 AM - 06:00 AM", desc: "Early morning aarti where thousands gather for obstacle removal and blessings." },
+          { title: "Shringar Darshan", type: "Darshan", time: "06:00 AM - 11:00 AM", desc: "Magnificent morning view of Shree Kashtbhanjan Dev decorated in fresh flowers and sindoor." },
+          { title: "Rajbhog Aarti", type: "Bhog", time: "11:45 AM - 12:15 PM", desc: "Grand midday bhog offering and aarti." },
+          { title: "Sandhya Aarti", type: "Aarti", time: "07:00 PM - 07:30 PM", desc: "Evening prayer ceremony before the Hanuman idol." },
+          { title: "Shayan Darshan", type: "Darshan", time: "08:00 PM - 08:30 PM", desc: "Final night darshan before temple rest." }
+        ]
+      },
+      ambaji: {
+        name: "Ambaji Temple",
+        location: "Banaskantha, Gujarat",
+        schedule: [
+          { title: "Morning Darshan & Mangla Aarti", type: "Aarti", time: "07:00 AM - 07:30 AM", desc: "Opening of the holy Gabbar shrine and morning worship of the Viso Yantra." },
+          { title: "Rajbhog Darshan", type: "Bhog", time: "12:00 PM - 12:30 PM", desc: "Midday prasad offering to Goddess Amba." },
+          { title: "Evening Sandhya Aarti", type: "Aarti", time: "06:30 PM - 07:00 PM", desc: "Vibrant sunset aarti illuminated by sacred lamps." },
+          { title: "Night Darshan Closure", type: "Darshan", time: "09:00 PM", desc: "Closing of the main temple gates for the night." }
+        ]
+      },
+      nageshwar: {
+        name: "Nageshwar Jyotirling",
+        location: "Dwarka, Gujarat",
+        schedule: [
+          { title: "Prathar Kala Aarti", type: "Aarti", time: "06:00 AM - 06:45 AM", desc: "Morning worship of Lord Shiva as the dispenser of negative energies." },
+          { title: "Rudrabhishek Hours", type: "Darshan", time: "07:00 AM - 11:00 PM", desc: "Dedicated slot for pilgrims performing individual abhishek rituals." },
+          { title: "Sandhya Aarti", type: "Aarti", time: "07:00 PM - 07:30 PM", desc: "Evening twilight shiva aarti." }
+        ]
+      }
+    };
+
+    let currentTempleData = null;
+
+    function renderTimings(filterType) {
+      if (!currentTempleData) return;
+
+      const listContainer = document.getElementById('timings-list');
+      const filtered = filterType === 'all' 
+        ? currentTempleData.schedule 
+        : currentTempleData.schedule.filter(s => s.type === filterType);
+
+      listContainer.innerHTML = filtered.map(item => {
+        let badgeClass = 'type-darshan';
+        if (item.type === 'Aarti') badgeClass = 'type-aarti';
+        if (item.type === 'Bhog') badgeClass = 'type-bhog';
+
+        return `
+          <div class="timing-item-card">
+            <div class="timing-info">
+              <h3>
+                <span class="type-tag ${badgeClass}">${item.type}</span>
+                ${item.title}
+              </h3>
+              <p>${item.desc}</p>
+            </div>
+            <div class="timing-badge">
+              <i class="fa-regular fa-clock"></i> ${item.time}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterTimings(type) {
+      document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      renderTimings(type);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get('temple') || 'dwarkadhish';
+
+      const backLink = document.getElementById('back-link');
+      if (backLink) {
+        backLink.href = `temple.html?temple=${slug}`;
+      }
+
+      currentTempleData = templeTimingsDatabase[slug] || templeTimingsDatabase.dwarkadhish;
+
+      document.getElementById('temple-timing-title').textContent = `${currentTempleData.name} - Schedule`;
+      document.getElementById('temple-location').textContent = currentTempleData.location;
+
+      renderTimings('all');
+    });
+  </script>
+</body>
+</html>

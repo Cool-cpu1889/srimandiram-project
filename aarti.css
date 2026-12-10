@@ -1,0 +1,331 @@
+/* =========================================================
+   SRIMANDIRAM AARTI & SPIRITUAL VALUES STYLESHEET
+   Matching style.css Theme & Palette
+   ========================================================= */
+:root {
+  --primary-gold: #c69238;
+  --dark-gold: #9d6d1d;
+  --gold-hover: #b47a1f;
+  --flame-orange: #ea580c;
+  --text-dark: #1b1b1b;
+  --text-muted: #555555;
+  --cream-bg: #fdfaf3;
+  --card-bg: #ffffff;
+  --border-color: #ebdccb;
+  --footer-bg: #1c130d;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--cream-bg);
+  color: var(--text-dark);
+  line-height: 1.6;
+}
+
+/* ================= HEADER ================= */
+.detail-header {
+  background: #ffffff;
+  border-bottom: 1px solid var(--border-color);
+  padding: 14px 0;
+}
+
+.nav-container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.detail-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.brand-logo-img {
+  height: 46px;
+  width: auto;
+  object-fit: contain;
+}
+
+.brand-name {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--dark-gold);
+  line-height: 1.2;
+}
+
+.brand-tagline {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.detail-nav {
+  display: flex;
+  gap: 24px;
+}
+
+.detail-nav a {
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+  transition: color 0.2s ease;
+}
+
+.detail-nav a:hover,
+.detail-nav a.active {
+  color: var(--dark-gold);
+  font-weight: 600;
+}
+
+/* ================= MAIN CONTAINER ================= */
+.aarti-container {
+  max-width: 920px;
+  margin: 36px auto 60px;
+  padding: 0 20px;
+}
+
+.breadcrumb-nav {
+  margin-bottom: 22px;
+}
+
+.breadcrumb-nav a {
+  color: var(--dark-gold);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.breadcrumb-nav a:hover {
+  color: var(--gold-hover);
+  transform: translateX(-3px);
+}
+
+.aarti-header-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 28px 34px;
+  box-shadow: 0 4px 18px rgba(180, 122, 31, 0.05);
+  margin-bottom: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.aarti-header-card h1 {
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--dark-gold);
+  margin-bottom: 4px;
+}
+
+.aarti-header-card p {
+  font-size: 14px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.aarti-header-card p i {
+  color: var(--primary-gold);
+}
+
+.tag-sacred-count {
+  background-color: #fff7ed;
+  border: 1px solid #ffedd5;
+  color: var(--flame-orange);
+  padding: 8px 18px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Aarti Cards */
+.aarti-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.aarti-item-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 26px 30px;
+  box-shadow: 0 4px 18px rgba(180, 122, 31, 0.04);
+  transition: all 0.25s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.aarti-item-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, var(--flame-orange) 0%, var(--primary-gold) 100%);
+}
+
+.aarti-item-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(198, 146, 56, 0.1);
+  border-color: var(--primary-gold);
+}
+
+.aarti-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.aarti-title-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.aarti-flame-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff7ed;
+  color: var(--flame-orange);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  border: 1px solid #ffedd5;
+}
+
+.aarti-title-box h2 {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.aarti-timing-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--flame-orange);
+  background: #fff9f5;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid #fed7aa;
+}
+
+.aarti-meta-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.spiritual-value-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fdfaf3;
+  color: var(--dark-gold);
+  border: 1px solid #ebdccb;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 6px;
+}
+
+.aarti-description {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.65;
+}
+
+/* Footer */
+.dark-footer {
+  background-color: var(--footer-bg);
+  color: #9ca3af;
+  padding: 36px 0 24px;
+  margin-top: 60px;
+  font-size: 13px;
+}
+
+.footer-container {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 0 20px;
+  text-align: center;
+}
+
+@media (max-width: 650px) {
+  .aarti-header-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .aarti-top-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+
+/* =========================================================
+   GTRANSLATE WIDGET THEME CUSTOMIZATION
+   ========================================================= */
+.gtranslate_wrapper select {
+    background-color: #fff2d4 !important;
+    border: 1px solid #f98500 !important;
+    border-radius: 30px !important;
+    padding: 8px 18px !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: #9d6d1d !important;
+    outline: none !important;
+    cursor: pointer !important;
+    box-shadow: 0 2px 8px rgba(202, 172, 120, 0.08) !important;
+    transition: all 0.3s ease !important;
+}
+
+.gtranslate_wrapper select:hover {
+    background-color: #e3e0dc !important;
+    color: #ffffff !important;
+    border-color: #7d705b !important;
+}
+
+/* Ensure the wrapper integrates smoothly into your nav */
+.gtranslate_wrapper {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+}

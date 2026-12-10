@@ -1,0 +1,354 @@
+/* =========================================================
+   SRIMANDIRAM TIMINGS & SCHEDULE STYLESHEET
+   Matching style.css Theme & Palette
+   ========================================================= */
+:root {
+  --primary-gold: #c69238;
+  --dark-gold: #9d6d1d;
+  --gold-hover: #b47a1f;
+  --text-dark: #1b1b1b;
+  --text-muted: #555555;
+  --cream-bg: #fdfaf3;
+  --card-bg: #ffffff;
+  --border-color: #ebdccb;
+  --badge-aarti-bg: #fef2f2;
+  --badge-aarti-txt: #b91c1c;
+  --badge-bhog-bg: #fef8eb;
+  --badge-bhog-txt: #9d6d1d;
+  --badge-darshan-bg: #eff6ff;
+  --badge-darshan-txt: #1d4ed8;
+  --footer-bg: #1c130d;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--cream-bg);
+  color: var(--text-dark);
+  line-height: 1.6;
+}
+
+/* ================= HEADER ================= */
+.detail-header {
+  background: #ffffff;
+  border-bottom: 1px solid var(--border-color);
+  padding: 14px 0;
+}
+
+.nav-container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.detail-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.brand-logo-img {
+  height: 46px;
+  width: auto;
+  object-fit: contain;
+}
+
+.brand-name {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--dark-gold);
+  line-height: 1.2;
+}
+
+.brand-tagline {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.detail-nav {
+  display: flex;
+  gap: 24px;
+}
+
+.detail-nav a {
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+  transition: color 0.2s ease;
+}
+
+.detail-nav a:hover,
+.detail-nav a.active {
+  color: var(--dark-gold);
+  font-weight: 600;
+}
+
+/* ================= MAIN CONTAINER ================= */
+.schedule-container {
+  max-width: 920px;
+  margin: 36px auto 60px;
+  padding: 0 20px;
+}
+
+/* Back Link */
+.breadcrumb-nav {
+  margin-bottom: 22px;
+}
+
+.breadcrumb-nav a {
+  color: var(--dark-gold);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.breadcrumb-nav a:hover {
+  color: var(--gold-hover);
+  transform: translateX(-3px);
+}
+
+/* ================= HEADER CARD ================= */
+.schedule-header-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 28px 34px;
+  box-shadow: 0 4px 18px rgba(180, 122, 31, 0.05);
+  margin-bottom: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.schedule-header-card h1 {
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--dark-gold);
+  margin-bottom: 4px;
+}
+
+.schedule-header-card p {
+  font-size: 14px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.schedule-header-card p i {
+  color: var(--primary-gold);
+}
+
+.tag-open-hours {
+  background-color: var(--cream-bg);
+  border: 1px solid var(--border-color);
+  color: var(--dark-gold);
+  padding: 8px 18px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ================= TIMELINE / SCHEDULE CARD ================= */
+.timeline-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 4px 18px rgba(180, 122, 31, 0.05);
+}
+
+.timeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.timeline-header h2 {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  color: var(--dark-gold);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.timeline-header h2 i {
+  color: var(--primary-gold);
+}
+
+/* Filter Buttons */
+.filter-pills {
+  display: flex;
+  gap: 8px;
+}
+
+.pill-btn {
+  background: var(--cream-bg);
+  border: 1px solid var(--border-color);
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: all 0.2s ease;
+}
+
+.pill-btn.active,
+.pill-btn:hover {
+  background: var(--dark-gold);
+  color: #ffffff;
+  border-color: var(--dark-gold);
+}
+
+/* Schedule Rows */
+.schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.schedule-row {
+  display: grid;
+  grid-template-columns: 150px 1fr 90px;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #f0e6da;
+  transition: all 0.2s ease;
+}
+
+.schedule-row:hover {
+  background: #fffdfa;
+  border-color: var(--primary-gold);
+  transform: translateX(4px);
+  box-shadow: 0 4px 12px rgba(198, 146, 56, 0.08);
+}
+
+.event-time {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dark-gold);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.event-time i {
+  color: var(--primary-gold);
+  font-size: 13px;
+}
+
+.event-details h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 2px;
+}
+
+.event-details p {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* Category Badges */
+.event-badge {
+  text-align: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.badge-aarti {
+  background: var(--badge-aarti-bg);
+  color: var(--badge-aarti-txt);
+  border: 1px solid #fecaca;
+}
+
+.badge-bhog {
+  background: var(--badge-bhog-bg);
+  color: var(--badge-bhog-txt);
+  border: 1px solid #fde68a;
+}
+
+.badge-darshan {
+  background: var(--badge-darshan-bg);
+  color: var(--badge-darshan-txt);
+  border: 1px solid #bfdbfe;
+}
+
+/* ================= FOOTER ================= */
+.dark-footer {
+  background-color: var(--footer-bg);
+  color: #9ca3af;
+  padding: 36px 0 24px;
+  margin-top: 60px;
+  font-size: 13px;
+}
+
+.footer-container {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 0 20px;
+  text-align: center;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 768px) {
+  .schedule-header-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 22px;
+  }
+  .schedule-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .timeline-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 540px) {
+  .detail-nav {
+    display: none;
+  }
+  .filter-pills {
+    flex-wrap: wrap;
+  }
+}

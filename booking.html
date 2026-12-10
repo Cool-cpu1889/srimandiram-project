@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pooja & Darshan Bookings | SriMandiram</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="booking.css">
+
+  <!-- Razorpay Checkout SDK for Test Payments -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+  <!-- Supabase Client SDK & Project Database Bridge -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+
+  <style>
+    /* Category Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .filter-pill {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      padding: 8px 18px;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #4b5563;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .filter-pill.active, .filter-pill:hover {
+      background: var(--primary-orange);
+      color: #ffffff;
+      border-color: var(--primary-orange);
+    }
+
+    /* Test Mode Notice Banner in Booking Form */
+    .test-mode-notice {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    /* E-TICKET MODAL & TICKET PASS STYLING */
+    .ticket-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 3000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .ticket-overlay.active {
+      display: flex;
+    }
+    .ticket-card {
+      background: #ffffff;
+      max-width: 520px;
+      width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+      border: 2px dashed #eaaf0c;
+      position: relative;
+    }
+    .ticket-header {
+      background: linear-gradient(135deg, #eaaf0c 0%, #c69238 100%);
+      color: #ffffff;
+      padding: 22px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ticket-header-title {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .ticket-badge-confirmed {
+      background: #ecfdf5;
+      color: #059669;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 12px;
+      text-transform: uppercase;
+    }
+    .ticket-body {
+      padding: 24px;
+      background: #fffdf9;
+    }
+    .ticket-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 14px;
+      border-bottom: 1px dashed #f0e6d6;
+      padding-bottom: 8px;
+    }
+    .ticket-label {
+      color: #6b7280;
+      font-weight: 500;
+    }
+    .ticket-value {
+      color: #1f242e;
+      font-weight: 700;
+      text-align: right;
+    }
+    .ticket-qr-section {
+      text-align: center;
+      margin-top: 16px;
+      padding-top: 12px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid #ebdccb;
+    }
+    .ticket-token {
+      font-family: monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: #9d6d1d;
+      letter-spacing: 2px;
+      margin-top: 4px;
+    }
+    .ticket-actions {
+      display: flex;
+      gap: 12px;
+      padding: 18px 24px;
+      background: #ffffff;
+      border-top: 1px solid #f0f0f0;
+    }
+    .btn-print-ticket {
+      flex: 1;
+      background: #eaaf0c;
+      color: #ffffff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-close-ticket {
+      flex: 1;
+      background: #f3f4f6;
+      color: #374151;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #ticketModal, #ticketModal * {
+        visibility: visible;
+      }
+      #ticketModal {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: none;
+      }
+      .ticket-actions {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="detail-header">
+    <div class="nav-container">
+      <a href="index.html" class="detail-brand">
+        <img src="assets/images/final logo.png" alt="SriMandiram Logo" class="brand-logo-img">
+        <div class="brand-text">
+          <span class="brand-name">SriMandiram</span>
+          <span class="brand-tagline">Divine Places, Spiritual Journeys</span>
+        </div>
+      </a>
+      <nav class="detail-nav">
+        <a href="index.html" data-i18n="nav-home">Home</a>
+        <a href="account.html">My Account</a>
+        <a href="index.html#temples" data-i18n="nav-temples">Popular Temples</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="booking-container">
+    <!-- Breadcrumb Back Link -->
+    <div class="breadcrumb-nav">
+      <a id="back-link" href="temple.html">
+        <i class="fa-solid fa-arrow-left"></i> 
+        <span data-i18n="btn-back-overview">Back to Temple Overview</span>
+      </a>
+    </div>
+
+    <!-- Header Card -->
+    <div class="booking-header-card">
+      <div>
+        <h1 id="temple-name">Loading Bookings...</h1>
+        <p><i class="fa-solid fa-location-dot"></i> <span id="temple-location"></span></p>
+      </div>
+      <div class="tag-booking-badge" id="booking-count-badge">
+        <i class="fa-solid fa-hands-praying"></i> <span data-i18n="badge-daily-bookings">Verified Temple Sevas</span>
+      </div>
+    </div>
+
+    <!-- Category Filter Bar -->
+    <div class="filter-bar" id="categoryFilterBar">
+      <button class="filter-pill active" onclick="filterCategory('All')" data-i18n="filter-all">All Rituals</button>
+      <button class="filter-pill" onclick="filterCategory('Flag')" data-i18n="filter-flag">Dhwajarohan (Flag)</button>
+      <button class="filter-pill" onclick="filterCategory('Bhog')" data-i18n="filter-bhog">Daily Bhogs</button>
+      <button class="filter-pill" onclick="filterCategory('Aarti')" data-i18n="filter-aarti">Aarti Passes</button>
+      <button class="filter-pill" onclick="filterCategory('Pooja')" data-i18n="filter-puja">Pooja & Abhishek</button>
+      <button class="filter-pill" onclick="filterCategory('Darshan')" data-i18n="filter-darshan">VIP Darshan</button>
+    </div>
+
+    <!-- Booking List -->
+    <div class="booking-grid" id="booking-list"></div>
+  </main>
+
+  <!-- POPUP BOOKING FORM MODAL -->
+  <div class="modal-overlay" id="bookingModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-seva-title">Book Seva / Darshan</h3>
+        <button class="modal-close-btn" onclick="closeBookingModal()">&times;</button>
+      </div>
+
+      <div class="test-mode-notice">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span><strong>Testing Mode:</strong> Dummy checkout with test key. No real bank charges.</span>
+      </div>
+
+      <form id="sevaBookingForm" onsubmit="initiateTestPayment(event)">
+        <div class="booking-form-group">
+          <label>Devotee Full Name</label>
+          <input type="text" id="devoteeName" placeholder="e.g. Ramesh Patel" required>
+        </div>
+        <div class="booking-form-group">
+          <label>Gotra / Sankalp Name (Optional)</label>
+          <input type="text" id="devoteeGotra" placeholder="e.g. Kashyap / Parivar">
+        </div>
+        <div class="booking-form-group">
+          <label>Ritual Date</label>
+          <input type="date" id="bookingDate" required>
+        </div>
+        <div class="booking-form-group">
+          <label>Scheduled Slot</label>
+          <input type="text" id="bookingSlotTime" readonly style="background: #f9fafb; font-weight: 600;">
+        </div>
+        <div class="booking-form-group">
+          <label>Mobile Number (For E-Ticket Delivery)</label>
+          <input type="tel" id="devoteePhone" placeholder="10-digit mobile number" required pattern="[0-9]{10}">
+        </div>
+        <div class="booking-form-group">
+          <label>Seva Dakshina Amount</label>
+          <input type="text" id="sevaAmountDisplay" readonly style="background: #ecfdf5; font-weight: 700; color: #059669;">
+        </div>
+
+        <button type="submit" class="btn-submit-booking">
+          <i class="fa-solid fa-lock"></i> Proceed to Pay & Confirm
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- E-TICKET CONFIRMATION MODAL -->
+  <div class="ticket-overlay" id="ticketModal">
+    <div class="ticket-card">
+      <div class="ticket-header">
+        <div>
+          <div class="ticket-header-title">SriMandiram E-Pass</div>
+          <small style="opacity: 0.9;">Official Seva Verification Ticket</small>
+        </div>
+        <span class="ticket-badge-confirmed"><i class="fa-solid fa-circle-check"></i> Paid & Confirmed</span>
+      </div>
+
+      <div class="ticket-body">
+        <div class="ticket-row">
+          <span class="ticket-label">Booking Reference</span>
+          <span class="ticket-value" id="t-ref">SRM-2026-XXXX</span>
+        </div>
+        <div class="ticket-row">
+          <span class="ticket-label">Payment ID (Razorpay Test)</span>
+          <span class="ticket-value" id="t-payid" style="font-family: monospace; font-size: 12px; color: #2563eb;">pay_test_xxxxxx</span>
+        </div>
+        <div class="ticket-row">
+          <span class="ticket-label">Temple</span>
+          <span class="ticket-value" id="t-temple">Shri Dwarkadhish Temple</span>
+        </div>
+        <div class="ticket-row">
+          <span class="ticket-label">Ritual / Seva</span>
+          <span class="ticket-value" id="t-seva">Morning Dhwajarohan</span>
+        </div>
+        <div class="ticket-row">
+          <span class="ticket-label">Devotee Name</span>
+          <span class="ticket-value" id="t-devotee">Devotee</span>
+        </div>
+        <div class="ticket-row">
+          <span class="ticket-label">Date & Time</span>
+          <span class="ticket-value" id="t-datetime">15 Oct 2026 | 7:30 AM</span>
+        </div>
+        <div class="ticket-row">
+          <span class="ticket-label">Dakshina</span>
+          <span class="ticket-value" id="t-price" style="color: #059669;">Confirmed</span>
+        </div>
+        <div class="ticket-row">
+          <span class="ticket-label">Included Relic / Prasad</span>
+          <span class="ticket-value" id="t-benefit">Prasad Relic Box</span>
+        </div>
+
+        <div class="ticket-qr-section">
+          <i class="fa-solid fa-qrcode" style="font-size: 54px; color: #1f242e;"></i>
+          <div class="ticket-token" id="t-token">SCAN AT VERIFICATION DESK</div>
+          <small style="color: #6b7280; font-size: 11px;">Present this digital ticket at the verification counter 15 mins prior to the ritual.</small>
+        </div>
+      </div>
+
+      <div class="ticket-actions">
+        <button class="btn-print-ticket" onclick="window.print()">
+          <i class="fa-solid fa-print"></i> Print / Save PDF
+        </button>
+        <button class="btn-close-ticket" onclick="closeTicketModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="dark-footer">
+    <p data-i18n="footer-rights">© 2026 SriMandiram. All rights reserved.</p>
+  </footer>
+
+  <!-- CONTROLLER SCRIPT -->
+  <script>
+    // Configured Razorpay Test Key
+    const RAZORPAY_TEST_KEY = "rzp_test_TVu9fGQuM8PKHg";
+
+    let activeSeva = {};
+    let currentBookings = [];
+    let currentLang = "en";
+    let activeTempleName = "";
+
+    window.renderCurrentPageLanguage = function(lang, slug) {
+      if (!slug) {
+        const params = new URLSearchParams(window.location.search);
+        slug = params.get('temple') || 'dwarkadhish';
+      }
+      currentLang = lang;
+
+      const temple = (typeof LOCALIZED_TEMPLES !== 'undefined' && LOCALIZED_TEMPLES[lang] && LOCALIZED_TEMPLES[lang][slug])
+                     ? LOCALIZED_TEMPLES[lang][slug]
+                     : (typeof LOCALIZED_TEMPLES !== 'undefined' && LOCALIZED_TEMPLES.en ? LOCALIZED_TEMPLES.en[slug] : null);
+
+      if (temple) {
+        activeTempleName = temple.name;
+        document.getElementById('temple-name').textContent = `${temple.name} - Pooja & Darshan`;
+        document.getElementById('temple-location').textContent = temple.location;
+        currentBookings = temple.booking_details || [];
+        renderBookingCards(currentBookings);
+      }
+    };
+
+    function renderBookingCards(items) {
+      const container = document.getElementById('booking-list');
+      const bookBtnText = (typeof TRANSLATIONS !== 'undefined' && TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang]["btn-book-now"]) || "Book This Seva";
+
+      if (!items || items.length === 0) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 40px; background: #ffffff; border-radius: 16px; border: 1px dashed #ebdccb;">
+            <i class="fa-solid fa-calendar-xmark" style="font-size: 36px; color: #9d6d1d; margin-bottom: 10px;"></i>
+            <h3 style="color: #1f242e;">No rituals found under this category</h3>
+            <p style="color: #6b7280; font-size: 13px; margin-top: 4px;">Please select another category or choose "All Rituals" to view all offerings.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map(item => `
+        <div class="booking-item-card">
+          <div class="booking-top-row">
+            <div class="booking-title-wrap">
+              <div class="booking-icon-circle">
+                <i class="${item.category === 'Flag' ? 'fa-solid fa-flag' : (item.category === 'Bhog' ? 'fa-solid fa-bowl-food' : (item.category === 'Aarti' ? 'fa-solid fa-fire' : 'fa-solid fa-hands-praying'))}"></i>
+              </div>
+              <div>
+                <h2>${item.title}</h2>
+                <small style="color: #eaaf0c; font-weight: 700; text-transform: uppercase; font-size: 11px;">${item.category}</small>
+              </div>
+            </div>
+            <div class="booking-meta-pill">
+              <span class="price-pill">${item.price}</span>
+              <span class="duration-pill"><i class="fa-regular fa-clock"></i> ${item.time || item.duration}</span>
+            </div>
+          </div>
+
+          <p class="booking-desc">${item.description}</p>
+
+          <div class="booking-footer-row">
+            <span class="booking-included-list"><i class="fa-solid fa-check-circle" style="color: #059669;"></i> ${item.benefits}</span>
+            <button class="btn-book-slot" onclick="openBookingModal('${item.id}')">
+              <i class="fa-solid fa-calendar-check"></i> ${bookBtnText}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Category Filter Handler
+    function filterCategory(cat) {
+      document.querySelectorAll('.filter-pill').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+
+      if (cat === 'All') {
+        renderBookingCards(currentBookings);
+      } else {
+        const filtered = currentBookings.filter(b => b.category === cat);
+        renderBookingCards(filtered);
+      }
+    }
+
+    // Modal Operations
+    function openBookingModal(sevaId) {
+      const item = currentBookings.find(b => b.id === sevaId) || { 
+        title: "Selected Seva", 
+        time: "Scheduled on Arrival", 
+        price: "₹501", 
+        benefits: "Prasad Box" 
+      };
+      activeSeva = item;
+      document.getElementById('modal-seva-title').textContent = `Book: ${item.title}`;
+      document.getElementById('bookingSlotTime').value = item.time || "Assigned Slot";
+      document.getElementById('sevaAmountDisplay').value = item.price;
+      document.getElementById('bookingModal').classList.add('active');
+    }
+
+    function closeBookingModal() {
+      document.getElementById('bookingModal').classList.remove('active');
+    }
+
+    // Extract numeric amount from strings like "₹5,100" or "₹250 / Person"
+    function extractNumericPrice(priceStr) {
+      if (!priceStr) return 500;
+      const normalStr = priceStr
+        .replace(/[૦-૯]/g, d => "૦૧૨૩૪૫૬૭૮૯".indexOf(d))
+        .replace(/[०-९]/g, d => "०१२३४५६७८९".indexOf(d));
+      const match = normalStr.replace(/[^0-9]/g, '');
+      const parsed = parseInt(match, 10);
+      return isNaN(parsed) || parsed <= 0 ? 500 : parsed;
+    }
+
+    // Razorpay Test Payment Handler
+    function initiateTestPayment(e) {
+      e.preventDefault();
+
+      const devoteeName = document.getElementById('devoteeName').value.trim();
+      const devoteePhone = document.getElementById('devoteePhone').value.trim();
+      const bookingDate = document.getElementById('bookingDate').value;
+      const bookingSlot = document.getElementById('bookingSlotTime').value;
+
+      const numericAmount = extractNumericPrice(activeSeva.price);
+      const amountInPaise = numericAmount * 100;
+
+      const options = {
+        key: RAZORPAY_TEST_KEY,
+        amount: amountInPaise,
+        currency: "INR",
+        name: "SriMandiram",
+        description: `Seva Booking: ${activeSeva.title}`,
+        image: "assets/images/final logo.png",
+        prefill: {
+          name: devoteeName,
+          contact: devoteePhone,
+          email: "devotee@srimandiram.in"
+        },
+        notes: {
+          temple: activeTempleName,
+          seva: activeSeva.title,
+          slot: `${bookingDate} (${bookingSlot})`
+        },
+        theme: {
+          color: "#eaaf0c"
+        },
+        handler: function (response) {
+          const paymentId = response.razorpay_payment_id || ("pay_test_" + Math.random().toString(36).substring(2, 10));
+          generateTicketPass(devoteeName, bookingDate, bookingSlot, paymentId);
+        },
+        modal: {
+          ondismiss: function() {
+            console.log("Payment canceled by user.");
+          }
+        }
+      };
+
+      const rzp = new Razorpay(options);
+      rzp.on('payment.failed', function (response) {
+        alert("Payment failed: " + response.error.description);
+      });
+
+      rzp.open();
+    }
+
+    // Generate E-Ticket and Persist Record to Supabase
+    async function generateTicketPass(name, date, slot, paymentId) {
+      const randomRef = 'SRM-' + Math.floor(100000 + Math.random() * 900000);
+      const token = 'TOKEN #' + Math.floor(10 + Math.random() * 89);
+
+      document.getElementById('t-ref').textContent = randomRef;
+      document.getElementById('t-payid').textContent = paymentId;
+      document.getElementById('t-temple').textContent = activeTempleName;
+      document.getElementById('t-seva').textContent = activeSeva.title;
+      document.getElementById('t-devotee').textContent = name;
+      document.getElementById('t-datetime').textContent = `${date} | ${slot}`;
+      document.getElementById('t-price').textContent = `${activeSeva.price} (Paid Online)`;
+      document.getElementById('t-benefit').textContent = activeSeva.benefits || "Included Prasad Relic";
+      document.getElementById('t-token').textContent = token;
+
+      // Save into Supabase Database for devotee account tracking
+      if (typeof window.saveUserBooking === "function") {
+        await window.saveUserBooking({
+          ref: randomRef,
+          temple: activeTempleName,
+          seva: activeSeva.title,
+          date: date,
+          time: slot,
+          price: activeSeva.price,
+          paymentId: paymentId
+        });
+      }
+
+      closeBookingModal();
+      document.getElementById('sevaBookingForm').reset();
+      document.getElementById('ticketModal').classList.add('active');
+    }
+
+    function closeTicketModal() {
+      document.getElementById('ticketModal').classList.remove('active');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get('temple') || 'dwarkadhish';
+      document.getElementById('back-link').href = `temple.html?temple=${slug}`;
+
+      const today = new Date().toISOString().split('T')[0];
+      const dateInput = document.getElementById('bookingDate');
+      if (dateInput) dateInput.min = today;
+    });
+  </script>
+  <script src="js/i18n.js"></script>
+</body>
+</html>

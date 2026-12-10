@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In / Register | SriMandiram</title>
+    
+    <!-- Google Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Embedded Supabase Configuration & Client Initialization -->
+    <script>
+        const SUPABASE_URL = 'https://lheaxssehxzihaqmvuug.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxoZWF4c3NlaHh6aWhhcW12dXVnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczODAwNTIsImV4cCI6MjEwMjk1NjA1Mn0.UaIO3VpcySBIt2be2FrqLlxP7kAAT7HTdEmYQERHpyk';
+
+        window.sbClient = (typeof supabase !== 'undefined') 
+            ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) 
+            : null;
+    </script>
+
+    <style>
+        :root {
+          --primary-gold: #c69238;
+          --dark-gold: #9d6d1d;
+          --cream-bg: #fdfaf3;
+          --border-color: #ebdccb;
+          --font-serif: 'Playfair Display', Georgia, serif;
+          --font-sans: 'Inter', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--font-sans); background-color: var(--cream-bg); color: #1b1b1b; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+
+        .auth-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 36px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 10px 30px rgba(180, 122, 31, 0.08);
+            text-align: center;
+        }
+
+        .auth-logo { height: 46px; margin-bottom: 12px; }
+        .auth-title { font-family: var(--font-serif); font-size: 24px; color: var(--dark-gold); margin-bottom: 4px; }
+        .auth-subtitle { font-size: 13px; color: #555; margin-bottom: 24px; line-height: 1.4; }
+
+        .btn-google {
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            color: #374151;
+            padding: 12px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: background 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+            margin-bottom: 16px;
+        }
+        .btn-google:hover { background: #f9fafb; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: #9ca3af;
+            font-size: 12px;
+            margin: 14px 0;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .divider::before { margin-right: 10px; }
+        .divider::after { margin-left: 10px; }
+
+        .form-group {
+            text-align: left;
+            margin-bottom: 14px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #4b5563;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            background: #fffdfa;
+            color: #1b1b1b;
+        }
+        .form-group input:focus { border-color: var(--primary-gold); box-shadow: 0 0 0 3px rgba(198, 146, 56, 0.1); }
+
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, #eaaf0c 0%, #c69238 100%);
+            color: #ffffff;
+            border: none;
+            padding: 12px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 6px;
+            box-shadow: 0 4px 12px rgba(234, 175, 12, 0.25);
+            transition: opacity 0.2s;
+        }
+        .btn-submit:hover { opacity: 0.9; }
+
+        .toggle-row {
+            margin-top: 18px;
+            font-size: 13px;
+            color: #555;
+        }
+        .toggle-row a {
+            color: var(--dark-gold);
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .toggle-row a:hover { text-decoration: underline; }
+
+        .back-home {
+            display: inline-block;
+            margin-top: 16px;
+            font-size: 13px;
+            color: var(--dark-gold);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .back-home:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <div class="auth-card">
+        <img src="assets/images/final logo.png" alt="SriMandiram Logo" class="auth-logo">
+        <h1 class="auth-title" id="form-heading">Devotee Sign In</h1>
+        <p class="auth-subtitle" id="form-subtext">Access your temple bookings and pilgrimage pilgrim history.</p>
+
+        <!-- Google OAuth Button -->
+        <button onclick="handleGoogleSignIn()" class="btn-google">
+            <i class="fa-brands fa-google" style="color: #ea4335; font-size: 16px;"></i>
+            Continue with Google
+        </button>
+
+        <div class="divider">Or With Email</div>
+
+        <!-- Dynamic Auth Form (Sign In / Register) -->
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+            <div class="form-group" id="name-group" style="display: none;">
+                <label>Full Name</label>
+                <input type="text" id="reg-name" placeholder="e.g., Parva Bhatt">
+            </div>
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="reg-email" placeholder="e.g., devotee@gmail.com" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="reg-password" placeholder="At least 6 characters" minlength="6" required>
+            </div>
+            <button type="submit" class="btn-submit" id="submit-btn">Sign In to Account</button>
+        </form>
+
+        <!-- Toggle Switcher -->
+        <div class="toggle-row" id="toggle-container">
+            Don't have an account? <a onclick="switchMode('register')">Create one here</a>
+        </div>
+
+        <div>
+            <a href="index.html" class="back-home"><i class="fa-solid fa-arrow-left"></i> Return to Homepage</a>
+        </div>
+    </div>
+
+    <script>
+        let isRegisterMode = false;
+
+        function switchMode(mode) {
+            isRegisterMode = (mode === 'register');
+            const heading = document.getElementById('form-heading');
+            const subtext = document.getElementById('form-subtext');
+            const nameGroup = document.getElementById('name-group');
+            const submitBtn = document.getElementById('submit-btn');
+            const toggleContainer = document.getElementById('toggle-container');
+
+            if (isRegisterMode) {
+                heading.textContent = "Create Devotee Account";
+                subtext.textContent = "Register your credentials to store bookings in Supabase.";
+                nameGroup.style.display = 'block';
+                document.getElementById('reg-name').required = true;
+                submitBtn.textContent = "Register Account";
+                toggleContainer.innerHTML = 'Already registered? <a onclick="switchMode(\'signin\')">Sign in here</a>';
+            } else {
+                heading.textContent = "Devotee Sign In";
+                subtext.textContent = "Access your temple bookings and pilgrimage pilgrim history.";
+                nameGroup.style.display = 'none';
+                document.getElementById('reg-name').required = false;
+                submitBtn.textContent = "Sign In to Account";
+                toggleContainer.innerHTML = 'Don\'t have an account? <a onclick="switchMode(\'register\')">Create one here</a>';
+            }
+        }
+
+        async function handleGoogleSignIn() {
+            try {
+                if (!window.sbClient) throw new Error("Supabase client not initialized.");
+                const { error } = await window.sbClient.auth.signInWithOAuth({
+                    provider: 'google',
+                    options: { redirectTo: window.location.origin + '/index.html' }
+                });
+                if (error) throw error;
+            } catch (err) {
+                alert("Google Sign-In Error: " + err.message);
+            }
+        }
+
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const submitBtn = document.getElementById('submit-btn');
+
+            try {
+                if (!window.sbClient) throw new Error("Supabase client not initialized.");
+                
+                submitBtn.disabled = true;
+
+                if (isRegisterMode) {
+                    const fullName = document.getElementById('reg-name').value.trim();
+                    submitBtn.textContent = "Creating Account...";
+
+                    const { data, error } = await window.sbClient.auth.signUp({
+                        email: email,
+                        password: password,
+                        options: { data: { full_name: fullName } }
+                    });
+
+                    if (error) {
+                        if (error.message.toLowerCase().includes("already registered")) {
+                            alert("This email is already registered! Please switch to Sign In mode.");
+                            switchMode('signin');
+                            submitBtn.disabled = false;
+                            return;
+                        }
+                        throw error;
+                    }
+
+                    alert("Account successfully created and stored in Supabase!");
+                    window.location.href = 'index.html';
+
+                } else {
+                    submitBtn.textContent = "Signing In...";
+
+                    const { data, error } = await window.sbClient.auth.signInWithPassword({
+                        email: email,
+                        password: password
+                    });
+
+                    if (error) throw error;
+
+                    window.location.href = 'index.html';
+                }
+
+            } catch (err) {
+                alert("Authentication Error: " + err.message);
+                submitBtn.disabled = false;
+                submitBtn.textContent = isRegisterMode ? "Register Account" : "Sign In to Account";
+            }
+        }
+    </script>
+</body>
+</html>
